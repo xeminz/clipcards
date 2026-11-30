@@ -10,9 +10,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta property="og:title" content="ClipCards">
-<meta property="og:description" content="Vom Video zur Karteikarte.">
-<meta property="og:image" content="icons/icon-512.png">
+<link rel="canonical" href="https://xeminz.github.io/clipcards/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xeminz.github.io/clipcards/">
+<meta property="og:site_name" content="ClipCards">
+<meta property="og:locale" content="de_AT">
+<meta property="og:title" content="ClipCards – Vom Video zur Karteikarte">
+<meta property="og:description" content="YouTube-Link rein, Zusammenfassung, Lernkarten und Quiz raus. Gratis, ohne Anmeldung, auf Deutsch.">
+<meta property="og:image" content="https://xeminz.github.io/clipcards/icons/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"ClipCards","url":"https://xeminz.github.io/clipcards/","applicationCategory":"EducationalApplication","operatingSystem":"Web, Windows, macOS, Linux, Android, iOS","inLanguage":"de","description":"Erstellt aus YouTube-Videos eine Zusammenfassung, Lernkarten und ein Quiz.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
   :root {
@@ -138,6 +149,17 @@
   .plats b { display: block; font-size: 15px; margin-bottom: 2px; }
   .plats span { font-size: 14px; opacity: .75; }
 
+  /* FAQ */
+  .faq { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
+  .faq details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 20px; transition: box-shadow .2s; }
+  .faq details[open] { box-shadow: var(--shadow); }
+  .faq summary { list-style: none; cursor: pointer; padding: 18px 0; font-weight: 600; font-size: 17px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 20px; font-weight: 500; transition: transform .2s; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { color: var(--ink-2); padding: 0 0 18px; font-size: 16px; }
+  .faq a { color: var(--accent); }
+
   footer { padding: 40px 0 56px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
   footer .sp { flex: 1; display: flex; align-items: center; gap: 10px; }
@@ -179,6 +201,7 @@
     <div class="links">
       <a href="#funktionen">Funktionen</a>
       <a href="#ablauf">So geht's</a>
+      <a href="#faq">FAQ</a>
       <a href="#download">Download</a>
       <a href="https://github.com/xeminz/clipcards" target="_blank" rel="noopener">GitHub</a>
     </div>
@@ -201,7 +224,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
           <span data-install-label>App installieren</span>
         </button>
-        <a class="btn" href="#funktionen">Mehr erfahren</a>
+        <a class="btn" href="app/?demo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg>
+          Beispiel ansehen
+        </a>
       </div>
       <p class="msg" data-msg></p>
       <div class="facts">
@@ -281,8 +307,23 @@
     <div class="head center"><div class="kicker">So geht's</div><h2 class="serif">In drei Schritten zur ersten Karte.</h2></div>
     <div class="steps">
       <div class="step"><div class="n">1</div><h3>Gratis-Schlüssel holen</h3><p>Einmalig bei <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> einen kostenlosen Schlüssel erstellen. Die App erklärt dir, wie.</p></div>
-      <div class="step"><div class="n">2</div><h3>Link einfügen</h3><p>YouTube-Link kopieren, einfügen, auf „Los“. Nach ein paar Sekunden ist alles da.</p></div>
+      <div class="step"><div class="n">2</div><h3>Link einfügen</h3><p>YouTube-Link kopieren, einfügen, auf „Karten machen“ klicken. Nach ein paar Sekunden ist alles da.</p></div>
       <div class="step"><div class="n">3</div><h3>Abfragen lassen</h3><p>Zusammenfassung lesen, Karten umdrehen, Quiz machen. ClipCards zeigt dir, wann du wiederholen solltest.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:24px">
+  <div class="wrap">
+    <div class="head center"><div class="kicker">Fragen & Antworten</div><h2 class="serif">Gut zu wissen.</h2></div>
+    <div class="faq">
+      <details><summary>Kostet ClipCards etwas?</summary><p>Nein. ClipCards selbst ist gratis und ohne Werbung. Für die KI brauchst du einen kostenlosen Schlüssel von Google. Dessen Gratis-Kontingent reicht für viele Videos am Tag.</p></details>
+      <details><summary>Wozu brauche ich einen Gemini-Schlüssel?</summary><p>Die KI, die sich das Video ansieht, läuft bei Google. Mit deinem eigenen Schlüssel nutzt du dein eigenes Gratis-Kontingent, und niemand anderes verbraucht es. Die App zeigt dir in drei Schritten, wie du ihn bekommst. Ohne Schlüssel kannst du dir das <a href="app/?demo">Beispiel</a> ansehen.</p></details>
+      <details><summary>Wo werden meine Karten gespeichert?</summary><p>Nur in deinem Browser, auf deinem Gerät. Es gibt keinen Server und kein Konto. Mit „Sichern“ lädst du alles als Datei herunter und kannst es auf einem anderen Gerät wiederherstellen.</p></details>
+      <details><summary>Funktioniert das mit jedem Video?</summary><p>Mit allen öffentlichen YouTube-Videos, auch ohne Untertitel und in anderen Sprachen. Am besten klappen Erklärvideos. Sehr lange Videos (über etwa 30 Minuten) können das Gratis-Kontingent sprengen.</p></details>
+      <details><summary>Wie funktioniert die Wiederholung nach Plan?</summary><p>Jede Karte steigt eine Stufe auf, wenn du sie weißt, und kommt dann erst nach 1, 3, 7, 14 oder 30 Tagen wieder. Was du nicht wusstest, kommt gleich nochmal. So lernst du nur das, was gerade dran ist.</p></details>
+      <details><summary>Kann ich meine Karten mit Freunden teilen?</summary><p>Ja. Mit „Teilen“ wird ein Video oder ein ganzes Fach zu einem Link. Die Karten stecken komprimiert im Link selbst und gehen an keinen Server.</p></details>
+      <details><summary>Sind die Karten immer richtig?</summary><p>Meistens, aber die KI kann sich irren. Darum kannst du jede Karte bearbeiten, löschen oder eigene hinzufügen. Mit „▶ Im Video“ springst du direkt zur passenden Stelle und prüfst nach.</p></details>
     </div>
   </div>
 </section>
@@ -313,7 +354,7 @@
 
 <footer>
   <div class="wrap">
-    <span class="sp"><img src="icons/icon-192.png" alt="">ClipCards · gebaut von xeminz</span>
+    <span class="sp"><img src="icons/icon-192.png" alt="">© 2026 ClipCards · gebaut von xeminz</span>
     <a href="app/">App</a>
     <a href="https://github.com/xeminz/clipcards" target="_blank" rel="noopener">GitHub</a>
     <a href="impressum/">Impressum</a>

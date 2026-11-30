@@ -24,7 +24,12 @@ ClipCards lässt Google Gemini ein YouTube-Video ansehen und macht daraus eine k
 - **Prüfungsmodus:** Prüfungsdatum pro Fach, mit Countdown, Lernstand und Tagesempfehlung
 - **Sprung zur Videostelle:** Jede Karte verlinkt ungefähr zu der Stelle im Video, an der der Inhalt erklärt wird
 - **Teilen per Link:** Video oder ganzes Fach als Link verschicken. Die Karten stecken komprimiert im Link, ganz ohne Server
-- **Vorlesen** von Karten und Zusammenfassung
+- **Vorlesen** von Karten und Zusammenfassung (Tempo einstellbar)
+- **Beispiel ohne Key:** sofort ausprobieren unter `app/?demo`
+- **Einstellungen:** Tagesziel, Hell/Dunkel/Auto, Vorlesetempo, Sichern und Alles löschen
+- **Quiz-Rückblick:** falsche Antworten mit Lösung am Ende
+- **Rückgängig** beim Löschen von Videos und Karten
+- Zahl der fälligen Karten am App-Symbol und im Tab-Titel
 - **Übersicht** mit Lernserie, Tagesziel, Level und Schnellstart
 - **Belohnungen:** XP sammeln und mit jedem Level neue Farben (Ozean, Wald, Lavendel, Himbeere) und Kartendesigns (Karopapier, Post-it, Schultafel) freischalten
 - Sichern und Wiederherstellen als JSON-Datei

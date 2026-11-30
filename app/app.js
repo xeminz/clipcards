@@ -53,7 +53,12 @@ const folderOf = (id) => loadFolders().find((f) => f.id === id);
 
 // ---------- Fortschritt: XP, Level, Lernserie, Tagesziel ----------
 const STATS_KEY = "clipcards.stats";
-const DAILY_GOAL = 20;
+// Einstellungen (Tagesziel, Erscheinungsbild, Vorlesetempo)
+const SETTINGS_KEY = "clipcards.settings";
+function loadSettings() { try { return { goal: 20, theme: "", rate: 1, ...JSON.parse(store(SETTINGS_KEY) || "{}") }; } catch { return { goal: 20, theme: "", rate: 1 }; } }
+function saveSettings(s) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch {} }
+const dailyGoal = () => loadSettings().goal;
+function applyAppearance() { const t = loadSettings().theme; if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
 const XP = { known: 10, again: 3, quizRight: 15, quizWrong: 3, newVideo: 25 };
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function loadStats() {
@@ -305,6 +310,7 @@ async function askGemini(request) {
     openKeyDialog();
     throw new UserError("Bitte zuerst deinen kostenlosen Gemini-Key eintragen.");
   }
+  if (!navigator.onLine) throw new UserError("Du bist gerade offline. Für neue Karten braucht ClipCards Internet, lernen geht aber auch offline.");
   let body;
   for (const [i, model] of MODELS.entries()) {
     try {
@@ -312,6 +318,7 @@ async function askGemini(request) {
       break;
     } catch (e) {
       const msg = e.message || "";
+      if (e instanceof TypeError) throw new UserError("Keine Verbindung zu Google. Prüf dein Internet und versuch es nochmal.");
       if (e.status === 400 && /api key/i.test(msg)) {
         openKeyDialog();
         throw new UserError("Der Gemini-Key ist ungültig. Bitte prüfen und neu eintragen.");
@@ -390,9 +397,23 @@ let quiz = null;              // Quizmodus
 function toast(text) {
   const el = $("#toast");
   el.textContent = text;
+  el.classList.remove("undo");
   el.classList.add("show");
   clearTimeout(toast.t);
   toast.t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+// Hinweis mit „Rückgängig“-Knopf (6 Sekunden)
+function undoToast(text, undo) {
+  const el = $("#toast");
+  el.innerHTML = `<span>${esc(text)}</span><button type="button">Rückgängig</button>`;
+  el.classList.add("show", "undo");
+  clearTimeout(toast.t);
+  el.querySelector("button").onclick = () => {
+    el.classList.remove("show", "undo");
+    undo();
+    toast("Wiederhergestellt");
+  };
+  toast.t = setTimeout(() => el.classList.remove("show", "undo"), 6000);
 }
 
 function inFilter(v) {
@@ -458,6 +479,7 @@ $("#navHome").onclick = () => { folderFilter = "all"; renderHome(); };
 // ---------- Handy: Leiste unten ----------
 const isPhone = () => matchMedia("(max-width: 880px)").matches;
 function syncMobileNav() {
+  updateDueBadge();
   document.body.dataset.view = view;
   const lib = document.body.classList.contains("show-lib");
   const adding = document.body.classList.contains("adding");
@@ -538,7 +560,7 @@ function renderHome() {
   const last = videos[0];
   const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d; });
   const mood = !videos.length ? "Los geht's mit deinem ersten Video!"
-    : today >= DAILY_GOAL ? "Tagesziel geschafft, stark!"
+    : today >= dailyGoal() ? "Tagesziel geschafft, stark!"
     : streak >= 3 ? `${streak} Tage am Stück, weiter so!`
     : hard ? `${hard} ${hard === 1 ? "Karte wartet" : "Karten warten"} auf eine zweite Chance.`
     : "Bereit für eine Runde?";
@@ -550,9 +572,9 @@ function renderHome() {
     <div class="stats">
       <div class="stat" style="--tint:#ff6a1f"><small>Lernserie</small><div class="big-n">${streak} ${streak === 1 ? "Tag" : "Tage"} 🔥</div>
         <div class="week">${week.map((d) => `<i class="${s.days[dayKey(d)] ? "on" : ""} ${dayKey(d) === dayKey() ? "today" : ""}"><span>${"SMDMDFS"[d.getDay()]}</span></i>`).join("")}</div></div>
-      <div class="stat" style="--tint:#2f7d4f"><small>Heute gelernt</small><div class="big-n">${today} <span style="font-size:18px;color:var(--muted)">/ ${DAILY_GOAL}</span></div>
-        <div class="sub">${today >= DAILY_GOAL ? "Tagesziel erreicht 🎉" : `Noch ${DAILY_GOAL - today} Karten bis zum Tagesziel`}</div>
-        <div class="meter"><span style="width:${Math.min(100, (today / DAILY_GOAL) * 100)}%"></span></div></div>
+      <div class="stat" style="--tint:#2f7d4f"><small>Heute gelernt</small><div class="big-n">${today} <span style="font-size:18px;color:var(--muted)">/ ${dailyGoal()}</span></div>
+        <div class="sub">${today >= dailyGoal() ? "Tagesziel erreicht 🎉" : `Noch ${dailyGoal() - today} Karten bis zum Tagesziel`}</div>
+        <div class="meter"><span style="width:${Math.min(100, (today / dailyGoal()) * 100)}%"></span></div></div>
       <div class="stat" id="statLevel" style="--tint:#7c3aed;cursor:pointer" title="Belohnungen ansehen"><small>Level</small><div class="big-n">${lv}</div>
         <div class="sub">${s.xp} XP · noch ${to - s.xp} bis Level ${lv + 1}</div>
         <div class="meter"><span style="width:${((s.xp - from) / (to - from)) * 100}%"></span></div>
@@ -582,6 +604,7 @@ function renderHome() {
       <div class="fan"><i></i><i></i><i></i></div>
       <h2 class="serif">Noch keine Karten in Sicht.</h2>
       <p>Kopier einen Link von YouTube, füg ihn oben ein und klick auf „Karten machen“. Für jedes Video gibt es <b>25 XP</b>, für jede gewusste Karte <b>10 XP</b>.</p>
+      <button class="demo-btn" data-demo>Beispiel ansehen: „Was ist ein neuronales Netz?“</button>
       <span class="hand">Tipp: Leg dir links Fächer an, z. B. „Bio“ oder „Mathe“!</span>
     </div>`}`;
   $$(".tile").forEach((b) => (b.onclick = () => showVideo(b.dataset.id)));
@@ -689,10 +712,17 @@ function showVideo(id, keepTab) {
   $("#shareVideo").onclick = () => shareSet([v], null, v.title);
   $("#speakSummary").onclick = () => speak(v.summary);
   $("#del").onclick = () => {
-    if (!confirm("Dieses Video samt Karten löschen?")) return;
-    saveVideos(loadVideos().filter((x) => x.id !== id));
-    toast("Gelöscht");
+    const all = loadVideos();
+    const pos = all.findIndex((x) => x.id === id);
+    const removed = all[pos];
+    saveVideos(all.filter((x) => x.id !== id));
     renderEmpty();
+    undoToast("Video gelöscht", () => {
+      const list = loadVideos();
+      list.splice(Math.min(pos, list.length), 0, removed);
+      saveVideos(list);
+      showVideo(id);
+    });
   };
   $$(".tab").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; showVideo(id, true); }));
   if (tab === "learn") renderLearn({ key: v.id, videos: [v] });
@@ -806,10 +836,12 @@ function renderAllCards(v) {
   $$(".mini").forEach((el) => (el.onclick = () => el.classList.toggle("flip")));
   $$("[data-edit]").forEach((b) => (b.onclick = () => openCardDialog(v.id, Number(b.dataset.edit))));
   $$("[data-remove]").forEach((b) => (b.onclick = () => {
-    if (!confirm("Diese Karte löschen?")) return;
-    updateVideo(v.id, (x) => x.cards.splice(Number(b.dataset.remove), 1));
-    toast("Karte gelöscht");
+    const idx = Number(b.dataset.remove);
+    const removed = v.cards[idx];
+    updateVideo(v.id, (x) => x.cards.splice(idx, 1));
+    session = null; // Kartennummern haben sich verschoben
     showVideo(v.id, true);
+    undoToast("Karte gelöscht", () => { updateVideo(v.id, (x) => x.cards.splice(idx, 0, removed)); session = null; showVideo(v.id, true); });
   }));
   $("#addCard").onclick = () => openCardDialog(v.id, -1);
   $("#exportVideo").onclick = () => exportTsv([v], v.title);
@@ -826,7 +858,7 @@ function speak(text) {
   u.lang = "de-DE";
   const voice = speechSynthesis.getVoices().find((v) => v.lang?.startsWith("de"));
   if (voice) u.voice = voice;
-  u.rate = 1;
+  u.rate = loadSettings().rate || 1;
   speechSynthesis.speak(u);
 }
 const stopSpeaking = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); };
@@ -880,7 +912,8 @@ function renderLearn(scope) {
   } else {
     const it = s.items[s.queue[0]];
     const v = getVideo(it.vid);
-    const card = v.cards[it.i];
+    const card = v?.cards[it.i];
+    if (!card) { session = null; return renderLearn(fresh(scope)); } // Karte/Video inzwischen gelöscht
     const stage = card.box ? `Stufe ${card.box}/5` : "neu";
     $("#area").innerHTML = modes + `
       <div class="learn">
@@ -936,6 +969,8 @@ function grade(knew) {
   const it = s.items[n];
   const button = knew ? $("#yes") : $("#no");
   stopSpeaking();
+  const before = getVideo(it.vid)?.cards[it.i];
+  const repeatToday = before?.seen === dayKey(); // heute schon einmal gewusst → weniger XP, zählt nicht doppelt
   if (knew) {
     s.known++;
     const firstTry = !s.missed.has(n);
@@ -943,11 +978,15 @@ function grade(knew) {
     updateVideo(it.vid, (v) => {
       const c = v.cards[it.i];
       if (!c) return;
-      c.box = firstTry ? Math.min((c.box || 0) + 1, 5) : 1;
-      c.due = addDays(INTERVALS[c.box]);
+      // Eine Wiederholung am selben Tag schiebt die Karte nicht weiter nach hinten
+      if (!repeatToday) {
+        c.box = firstTry ? Math.min((c.box || 0) + 1, 5) : 1;
+        c.due = addDays(INTERVALS[c.box]);
+      }
+      c.seen = dayKey();
       if (firstTry) delete c.hard;
     });
-    addProgress(XP.known, 1, button);
+    addProgress(repeatToday ? 2 : XP.known, repeatToday ? 0 : 1, button);
   } else {
     s.missed.add(n);
     s.queue.push(n);
@@ -974,7 +1013,7 @@ function startQuiz(scope) {
   const items = shuffle(scope.videos.flatMap((v) => v.quiz.map((q) => ({ vid: v.id, title: v.title, q }))))
     .slice(0, scope.videos.length > 1 ? 15 : 10)
     .map((it) => ({ ...it, order: shuffle(it.q.options.map((_, i) => i)) }));
-  quiz = { key: scope.key, items, pos: 0, score: 0, picked: null };
+  quiz = { key: scope.key, items, pos: 0, score: 0, picked: null, wrong: [] };
 }
 
 function renderQuiz(scope) {
@@ -1004,6 +1043,11 @@ function renderQuiz(scope) {
         <div class="score serif">${z.score} / ${z.items.length}</div>
         <p>richtig beantwortet${best != null ? ` · Bestwert: ${best} %` : ""}</p>
         <div class="grade"><button class="yes" id="quizAgain">Neues Quiz</button></div>
+        ${z.wrong?.length ? `
+        <div class="review">
+          <h4>Das schaust du dir am besten nochmal an:</h4>
+          <ul>${z.wrong.map((q) => `<li><b>${esc(q.question)}</b>Richtig: <span>${esc(q.options[q.correct])}</span>${q.explanation ? ` · ${esc(q.explanation)}` : ""}</li>`).join("")}</ul>
+        </div>` : ""}
       </div>`;
     $("#quizAgain").onclick = () => { startQuiz(fresh(scope)); renderQuiz(fresh(scope)); };
     if (!z.celebrated) { z.celebrated = true; if (pct >= 80) confetti(); }
@@ -1038,7 +1082,7 @@ function pick(optionIndex) {
   const button = $(`.opt[data-o="${optionIndex}"]`);
   z.picked = optionIndex;
   const right = optionIndex === z.items[z.pos].q.correct;
-  if (right) z.score++;
+  if (right) z.score++; else z.wrong.push(z.items[z.pos].q);
   addProgress(right ? XP.quizRight : XP.quizWrong, 0, button);
   renderQuiz(currentScope());
 }
@@ -1050,7 +1094,9 @@ function nextQuestion() {
   renderQuiz(currentScope());
 }
 
-async function makeQuizzes(videos) {
+async function makeQuizzes(all) {
+  // Höchstens 5 Videos pro Klick, damit das Gratis-Limit nicht auf einmal aufgebraucht wird
+  const videos = all.slice(0, 5);
   const keep = { view, activeId };
   const back = () => goBack(keep);
   renderLoading(["Die KI liest deine Karten …", "Sie denkt sich knifflige Fragen aus …", "Und falsche Antworten, die gut klingen …"], videos.length > 1 ? `Für ${videos.length} Videos, das dauert etwas.` : "Dauert meist nur ein paar Sekunden.");
@@ -1148,8 +1194,8 @@ function openFolderDialog(folder, focusExam) {
   editingFolder = folder || null;
   $("#folderTitle").textContent = folder ? (focusExam ? "Prüfungsdatum" : "Fach bearbeiten") : "Neues Fach";
   $("#folderName").value = folder ? folder.name : "";
-  $("#folderExam").value = folder?.exam || "";
-  $("#folderExam").min = dayKey();
+  // Abgelaufene Prüfungen nicht wieder anzeigen; kein min-Attribut, sonst blockiert ein altes Datum das Speichern
+  $("#folderExam").value = folder?.exam && folder.exam >= dayKey() ? folder.exam : "";
   const chosen = folder ? folder.color : COLORS[loadFolders().length % COLORS.length];
   $("#folderColors").innerHTML = COLORS.map((c) => `<label><input type="radio" name="fcolor" value="${c}" ${c === chosen ? "checked" : ""}><span style="background:${c}"></span></label>`).join("");
   $("#folderDialog").showModal();
@@ -1336,7 +1382,10 @@ $("#importFile").onchange = async () => {
     if (!Array.isArray(incoming)) throw new Error();
     if (!Array.isArray(data) && Array.isArray(data.folders)) {
       const byId = new Map(loadFolders().map((f) => [f.id, f]));
-      for (const f of data.folders) if (f && f.id && f.name) byId.set(f.id, f);
+      for (const f of data.folders) {
+        if (!f || !f.id || !f.name) continue;
+        byId.set(String(f.id), { ...f, id: String(f.id), name: String(f.name).slice(0, 40), color: COLORS.includes(f.color) ? f.color : COLORS[0] });
+      }
       saveFolders([...byId.values()]);
     }
     const byVideo = new Map(loadVideos().map((v) => [v.videoId, v]));
@@ -1349,6 +1398,86 @@ $("#importFile").onchange = async () => {
   }
   $("#importFile").value = "";
 };
+
+// ---------- Einstellungen ----------
+function openSettings() {
+  const s = loadSettings();
+  $("#keyState").textContent = store(API_KEY) ? "Eingetragen ✓" : "Noch nicht eingetragen";
+  $("#goalSelect").value = String(s.goal);
+  $$("#themeSeg button").forEach((b) => b.classList.toggle("on", b.dataset.v === (s.theme || "")));
+  $("#rateInput").value = String(s.rate || 1);
+  $("#rateLabel").textContent = rateText(s.rate || 1);
+  if (!$("#settingsDialog").open) $("#settingsDialog").showModal();
+}
+const rateText = (r) => (r < 0.95 ? "Langsam" : r > 1.25 ? "Schnell" : r > 1.05 ? "Etwas schneller" : "Normal") + ` (${Number(r).toFixed(1)}×)`;
+$("#settingsBtn").onclick = openSettings;
+$("#settingsClose").onclick = () => $("#settingsDialog").close();
+$("#goalSelect").onchange = (e) => { saveSettings({ ...loadSettings(), goal: Number(e.target.value) }); if (view === "home") renderHome(); };
+$("#themeSeg").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  saveSettings({ ...loadSettings(), theme: b.dataset.v });
+  applyAppearance();
+  openSettings();
+};
+$("#rateInput").oninput = (e) => { const r = Number(e.target.value); saveSettings({ ...loadSettings(), rate: r }); $("#rateLabel").textContent = rateText(r); };
+$("#rateInput").onchange = () => speak("So schnell lese ich vor.");
+$("#exportBtn2").onclick = () => $("#exportBtn").click();
+$("#importBtn2").onclick = () => $("#importFile").click();
+$("#wipeBtn").onclick = () => {
+  if (!confirm("Wirklich ALLES auf diesem Gerät löschen? Videos, Fächer, Fortschritt und dein Key sind danach weg. Tipp: Vorher „Sichern“.")) return;
+  for (const k of [STORE_KEY, FOLDER_KEY, STATS_KEY, THEME_KEY, SETTINGS_KEY, API_KEY]) store(k, null);
+  $("#settingsDialog").close();
+  applyAppearance(); applyTheme(); renderBadges(); folderFilter = "all"; renderHome();
+  toast("Alles gelöscht");
+};
+
+// ---------- Beispiel ohne Key ----------
+const DEMO = {
+  folder: { name: "Beispiel", color: "#7c3aed" },
+  video: {
+    videoId: "aircAruvnKk", title: "But what is a neural network? | Deep learning chapter 1", channel: "3Blue1Brown",
+    summary: "Das Video erklärt, wie ein neuronales Netz handgeschriebene Ziffern erkennt. Das Beispielnetz besteht aus Schichten von Neuronen: 784 in der Eingabeschicht (eines pro Pixel eines 28×28-Bildes), zwei versteckte Schichten und 10 Neuronen in der Ausgabe, eines pro Ziffer.\n\nJedes Neuron trägt eine Zahl zwischen 0 und 1, seine Aktivierung. Wie stark eine Schicht die nächste beeinflusst, bestimmen Gewichte und Biases, rund 13.000 Stück. Eine Funktion wie Sigmoid presst die gewichtete Summe in den Bereich zwischen 0 und 1. „Lernen“ heißt, passende Werte für all diese Parameter zu finden.",
+    cards: [
+      ["Welche Aufgabe löst das Beispielnetz im Video?", "Es erkennt handgeschriebene Ziffern von 0 bis 9 auf 28×28-Pixel-Bildern."],
+      ["Was speichert ein einzelnes Neuron?", "Eine Zahl zwischen 0 und 1, seine „Aktivierung“."],
+      ["Wie viele Neuronen hat die Eingabeschicht und warum?", "784, eines für jedes Pixel des 28×28-Bildes."],
+      ["Was zeigt die Ausgabeschicht an?", "Sie hat 10 Neuronen, eines pro Ziffer. Das am stärksten aktive zeigt die erkannte Ziffer."],
+      ["Wozu dienen die Gewichte?", "Sie legen fest, wie stark jedes Neuron der vorherigen Schicht ein Neuron der nächsten beeinflusst."],
+      ["Was macht der Bias?", "Er verschiebt, ab welcher gewichteten Summe ein Neuron nennenswert aktiv wird."],
+      ["Wozu dient die Sigmoid-Funktion?", "Sie presst die gewichtete Summe in den Bereich zwischen 0 und 1."],
+      ["Was bedeutet „Lernen“ bei einem neuronalen Netz?", "Passende Werte für alle Gewichte und Biases zu finden."],
+    ].map(([question, answer]) => ({ question, answer })),
+    quiz: [
+      { question: "Wie viele Neuronen hat die Ausgabeschicht?", options: ["10", "16", "784", "28"], correct: 0, explanation: "Eines pro Ziffer von 0 bis 9." },
+      { question: "In welchem Bereich liegt die Aktivierung eines Neurons im Video?", options: ["Zwischen 0 und 1", "Zwischen -1 und 1", "Zwischen 0 und 255", "Zwischen 0 und 9"], correct: 0, explanation: "Die Aktivierung ist eine Zahl zwischen 0 und 1." },
+      { question: "Was legt der Bias fest?", options: ["Ab wann ein Neuron aktiv wird", "Wie viele Schichten es gibt", "Wie groß das Bild ist", "Wie schnell das Netz lernt"], correct: 0, explanation: "Er verschiebt die Schwelle der gewichteten Summe." },
+      { question: "Welche Funktion nutzen moderne Netze statt Sigmoid oft?", options: ["ReLU", "Fourier", "Logarithmus", "Sinus"], correct: 0, explanation: "ReLU lässt sich einfacher trainieren." },
+      { question: "Wie viele Gewichte und Biases hat das Beispielnetz ungefähr?", options: ["Rund 13.000", "Rund 100", "Rund eine Million", "Genau 784"], correct: 0, explanation: "Das kleine Netz hat etwa 13.000 Parameter." },
+    ],
+  },
+};
+function loadDemo() {
+  const list = loadVideos();
+  const existing = list.find((v) => v.videoId === DEMO.video.videoId);
+  if (existing) { $("#keyDialog").open && $("#keyDialog").close(); return showVideo(existing.id); }
+  const folders = loadFolders();
+  let folder = folders.find((f) => f.name === DEMO.folder.name);
+  if (!folder) { folder = { id: uid(), ...DEMO.folder }; saveFolders([...folders, folder]); }
+  const id = uid();
+  saveVideos([{ id, folderId: folder.id, url: `https://www.youtube.com/watch?v=${DEMO.video.videoId}`, ...structuredClone(DEMO.video), createdAt: new Date().toISOString() }, ...list]);
+  if ($("#keyDialog").open) $("#keyDialog").close();
+  showVideo(id);
+  toast("Beispiel geladen: lern los!");
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-demo]")) loadDemo(); });
+
+// ---------- Zahl „Heute fällig“ am App-Symbol und im Tab-Titel ----------
+function updateDueBadge() {
+  const due = countCards(loadVideos(), isDue);
+  document.title = due ? `(${due}) ClipCards` : "ClipCards";
+  try { if (navigator.setAppBadge) (due ? navigator.setAppBadge(due) : navigator.clearAppBadge()).catch(() => {}); } catch {}
+}
 
 // ---------- Installieren ----------
 let installEvent = null;
@@ -1367,6 +1496,7 @@ $("#installBtn").onclick = async () => {
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").catch(() => {});
 
 // ---------- Start ----------
+applyAppearance();
 applyTheme();
 renderBadges();
 renderHome();
@@ -1380,8 +1510,11 @@ if (incomingUrl) {
   history.replaceState(null, "", location.pathname);
 }
 // Geteilter Link? Dann zuerst den Import anbieten – dafür braucht man keinen API-Key.
+const wantsDemo = new URLSearchParams(location.search).has("demo");
+if (wantsDemo) history.replaceState(null, "", location.pathname);
 checkIncomingShare().then((shared) => {
   if (shared) return;
+  if (wantsDemo) return loadDemo(); // Beispiel von der Website: ohne Key-Abfrage
   if (!store(API_KEY)) openKeyDialog();
   else if (incomingUrl) $("#add").requestSubmit();
 });

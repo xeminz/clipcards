@@ -76,11 +76,15 @@
   :root[data-accent="lavender"] { --accent: #7c3aed; }
   :root[data-accent="rose"] { --accent: #db2777; }
   @media (prefers-color-scheme: dark) {
-    :root[data-accent="ocean"] { --accent: #60a5fa; }
-    :root[data-accent="forest"] { --accent: #5cc28a; }
-    :root[data-accent="lavender"] { --accent: #a78bfa; }
-    :root[data-accent="rose"] { --accent: #f472b6; }
+    :root:not([data-theme="light"])[data-accent="ocean"] { --accent: #60a5fa; }
+    :root:not([data-theme="light"])[data-accent="forest"] { --accent: #5cc28a; }
+    :root:not([data-theme="light"])[data-accent="lavender"] { --accent: #a78bfa; }
+    :root:not([data-theme="light"])[data-accent="rose"] { --accent: #f472b6; }
   }
+  :root[data-theme="dark"][data-accent="ocean"] { --accent: #60a5fa; }
+  :root[data-theme="dark"][data-accent="forest"] { --accent: #5cc28a; }
+  :root[data-theme="dark"][data-accent="lavender"] { --accent: #a78bfa; }
+  :root[data-theme="dark"][data-accent="rose"] { --accent: #f472b6; }
   :root[data-accent] { --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--card)); }
 
   /* ---------- Freischaltbare Kartendesigns ---------- */
@@ -293,6 +297,8 @@
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--paper);
            padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 10; }
   .toast.show { opacity: 1; transform: translateX(-50%); }
+  .toast.undo { pointer-events: auto; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; }
+  .toast.undo button { border: 0; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; padding: 6px 14px; cursor: pointer; }
   /* ---------- Fächer ---------- */
   .folders { display: flex; flex-direction: column; gap: 2px; }
   .fold { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 10px; cursor: pointer; font-weight: 500; }
@@ -475,6 +481,31 @@
   .share-folder i { width: 10px; height: 10px; border-radius: 3px; }
   input[type="date"] { color-scheme: light dark; }
 
+  /* ---------- Einstellungen, Demo, Quiz-Rückblick ---------- */
+  .chip.icon { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; }
+  .chip.icon svg { width: 19px; height: 19px; }
+  #settingsDialog { max-width: 560px; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .set-row b { display: block; font-size: 15px; }
+  .set-row small { display: block; color: var(--muted); font-size: 13px; }
+  .set-row select.chip { appearance: auto; padding: 7px 10px; }
+  .set-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .seg { display: inline-flex; background: var(--paper-2); border-radius: 999px; padding: 3px; }
+  .seg button { border: 0; background: transparent; border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 13px; cursor: pointer; color: var(--muted); }
+  .seg button.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+  #rateInput { accent-color: var(--accent); width: 140px; }
+  .danger-row b { color: var(--danger); }
+  .demo-btn { margin-top: 14px; border: 1.5px dashed var(--accent); background: var(--accent-soft); color: var(--accent); border-radius: 12px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+  .demo-btn:hover { filter: brightness(1.04); }
+  .key-or { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+  .review { text-align: left; margin: 22px auto 0; max-width: 560px; }
+  .review h4 { margin: 0 0 10px; font-size: 15px; }
+  .review li { list-style: none; background: var(--paper); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; font-size: 14px; }
+  .review li b { display: block; margin-bottom: 2px; }
+  .review li span { color: var(--ok); font-weight: 600; }
+  .review ul { padding: 0; margin: 0; }
+  @media (max-width: 560px) { .set-row { flex-wrap: wrap; } .seg button { padding: 6px 10px; } }
+
   /* ---------- Handy ---------- */
   .tabbar { display: none; }
   * { -webkit-tap-highlight-color: transparent; }
@@ -486,7 +517,7 @@
     .brand img { width: 28px; height: 28px; }
     .badge small { display: none; }
     .badge { padding: 4px 10px 4px 4px; font-size: 13px; }
-    #keyBtn { padding: 6px 11px; font-size: 13px; }
+    #settingsBtn { width: 36px; height: 36px; }
     .layout { padding: 6px 16px 24px; gap: 0; }
     /* Bibliothek als eigene Ansicht */
     .library { display: none; }
@@ -558,7 +589,7 @@
   <span class="badge streak" id="streakBadge" title="Lernserie: Tage hintereinander gelernt"><span class="ic">🔥</span><span id="streakN">0</span><small>Tage</small></span>
   <button class="badge level" id="levelBadge" title="Dein Level und Belohnungen"><span class="lv"><svg class="ring" viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15"/><circle class="fg" id="levelRing" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="94.25"/></svg><b id="levelN">1</b></span><span id="xpN">0</span><small>XP</small></button>
   <button id="installBtn" class="chip solid" hidden>App installieren</button>
-  <button id="keyBtn" class="chip">API-Key</button>
+  <button id="settingsBtn" class="chip icon" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
 <div class="layout">
@@ -614,6 +645,7 @@
     </div>
   </form>
   <p class="note">Der Key bleibt nur in diesem Browser gespeichert und geht ausschließlich an Google.</p>
+  <p class="key-or">Erst mal nur schauen? <button type="button" class="demo-btn" data-demo style="margin:6px 0 0">Beispiel ohne Key ausprobieren</button></p>
 </dialog>
 
 <dialog id="folderDialog">
@@ -649,6 +681,35 @@
     <button type="button" class="chip" id="shareCancel">Nein danke</button>
     <button type="button" class="go" id="shareImport">Importieren</button>
   </div>
+</dialog>
+
+<dialog id="settingsDialog">
+  <h2 class="serif">Einstellungen</h2>
+  <div class="set-row">
+    <div><b>Gemini-Key</b><small id="keyState">Noch nicht eingetragen</small></div>
+    <button type="button" class="chip" id="keyBtn">Ändern</button>
+  </div>
+  <div class="set-row">
+    <div><b>Tagesziel</b><small>Wie viele Karten du am Tag lernen willst</small></div>
+    <select class="chip" id="goalSelect"><option value="10">10 Karten</option><option value="20">20 Karten</option><option value="30">30 Karten</option><option value="50">50 Karten</option></select>
+  </div>
+  <div class="set-row">
+    <div><b>Erscheinungsbild</b><small>Hell, dunkel oder wie dein Gerät</small></div>
+    <div class="seg" id="themeSeg"><button type="button" data-v="">Auto</button><button type="button" data-v="light">Hell</button><button type="button" data-v="dark">Dunkel</button></div>
+  </div>
+  <div class="set-row">
+    <div><b>Vorlesetempo</b><small id="rateLabel">Normal</small></div>
+    <input type="range" id="rateInput" min="0.7" max="1.5" step="0.1" value="1">
+  </div>
+  <div class="set-row">
+    <div><b>Deine Daten</b><small>Alles liegt nur in diesem Browser</small></div>
+    <div class="set-btns"><button type="button" class="chip" id="exportBtn2">Sichern</button><button type="button" class="chip" id="importBtn2">Wiederherstellen</button></div>
+  </div>
+  <div class="set-row danger-row">
+    <div><b>Alles löschen</b><small>Videos, Fächer, Fortschritt und Key auf diesem Gerät</small></div>
+    <button type="button" class="chip danger" id="wipeBtn">Löschen</button>
+  </div>
+  <div class="row"><button type="button" class="go" id="settingsClose">Fertig</button></div>
 </dialog>
 
 <dialog id="rewardsDialog">
