@@ -1495,7 +1495,7 @@ $("#installBtn").onclick = async () => {
 };
 // ---------- Updates nur auf Wunsch ----------
 // Neue Versionen werden im Hintergrund vorbereitet. Aktiv werden sie erst nach Klick auf „Jetzt aktualisieren“.
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.6.1";
 const vNum = (v) => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let waitingWorker = null;
@@ -1604,10 +1604,12 @@ if (incomingUrl) {
 }
 // Geteilter Link? Dann zuerst den Import anbieten – dafür braucht man keinen API-Key.
 const wantsDemo = new URLSearchParams(location.search).has("demo");
-if (wantsDemo) history.replaceState(null, "", location.pathname);
+const wantsNews = new URLSearchParams(location.search).has("neu");
+if (wantsDemo || wantsNews) history.replaceState(null, "", location.pathname);
 checkIncomingShare().then((shared) => {
   if (shared) return;
   if (wantsDemo) return loadDemo(); // Beispiel von der Website: ohne Key-Abfrage
+  if (wantsNews) return openChangelog(null, false); // „Neuigkeiten“ von der Website
   if (!store(API_KEY)) openKeyDialog();
   else if (incomingUrl) $("#add").requestSubmit();
 });

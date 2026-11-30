@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.6.1",
+    "date": "2026-11-30",
+    "title": "Neuigkeiten auf einen Blick",
+    "changes": [
+      "Neuer Link „Neuigkeiten“ unten auf der Website: zeigt alle Versionen und was sich geändert hat."
+    ]
+  },
+  {
     "version": "1.6.0",
     "date": "2026-11-30",
     "title": "Du entscheidest über Updates",
@@ -35,24 +43,33 @@
     "version": "1.3.0",
     "date": "2026-11-19",
     "title": "Fürs Handy gemacht",
-    "changes": ["Leiste unten, Bibliothek-Ansicht und Wischen beim Lernen."]
+    "changes": [
+      "Leiste unten, Bibliothek-Ansicht und Wischen beim Lernen."
+    ]
   },
   {
     "version": "1.2.0",
     "date": "2026-11-19",
     "title": "Übersicht und Belohnungen",
-    "changes": ["Übersicht mit Lernserie, Tagesziel und Level.", "Farben und Kartendesigns freischalten."]
+    "changes": [
+      "Übersicht mit Lernserie, Tagesziel und Level.",
+      "Farben und Kartendesigns freischalten."
+    ]
   },
   {
     "version": "1.1.0",
     "date": "2026-11-19",
     "title": "Fächer und Quiz",
-    "changes": ["Fächer, Multiple-Choice-Quiz, Karten bearbeiten und Export für Anki/Quizlet."]
+    "changes": [
+      "Fächer, Multiple-Choice-Quiz, Karten bearbeiten und Export für Anki/Quizlet."
+    ]
   },
   {
     "version": "1.0.0",
     "date": "2026-11-19",
     "title": "Erste Version",
-    "changes": ["YouTube-Link rein, Zusammenfassung und Lernkarten raus."]
+    "changes": [
+      "YouTube-Link rein, Zusammenfassung und Lernkarten raus."
+    ]
   }
 ]
