@@ -3,7 +3,7 @@
 // in der App auf „Jetzt aktualisieren“ klickt. So ändert sich nichts ungefragt.
 //
 // Neue Version veröffentlichen: VERSION hier, APP_VERSION in app/app.js und changelog.json anpassen.
-const VERSION = "1.6.1";
+const VERSION = "1.6.2";
 const CACHE = "clipcards-app-" + VERSION;
 
 // Dateien der App: kommen immer aus dem Speicher der aktiven Version
@@ -37,7 +37,8 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== "clipcards-site").map((k) => caches.delete(k))))
+      // Nur eigene alte Speicher löschen. Andere Apps auf xeminz.github.io (z. B. Stundo) nutzen denselben Browser-Speicher.
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("clipcards-") && k !== CACHE && k !== "clipcards-site").map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

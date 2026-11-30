@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.6.2",
+    "date": "2026-11-30",
+    "title": "Fehlerbehebung",
+    "changes": [
+      "ClipCards löscht nicht mehr den Offline-Speicher anderer Apps auf derselben Adresse (z. B. Stundo)."
+    ]
+  },
+  {
     "version": "1.6.1",
     "date": "2026-11-30",
     "title": "Neuigkeiten auf einen Blick",
