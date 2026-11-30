@@ -1493,7 +1493,100 @@ $("#installBtn").onclick = async () => {
   installEvent = null;
   $("#installBtn").hidden = true;
 };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").catch(() => {});
+// ---------- Updates nur auf Wunsch ----------
+// Neue Versionen werden im Hintergrund vorbereitet. Aktiv werden sie erst nach Klick auf „Jetzt aktualisieren“.
+const APP_VERSION = "1.6.0";
+const vNum = (v) => String(v).split(".").map(Number);
+const newer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+let waitingWorker = null;
+
+async function loadChangelog() {
+  try { return await (await fetch("../changelog.json", { cache: "no-store" })).json(); } catch { return []; }
+}
+function askVersion(worker) {
+  return new Promise((resolve) => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = (e) => resolve(e.data);
+    worker.postMessage("GET_VERSION", [ch.port2]);
+    setTimeout(() => resolve(null), 1500); // alte Versionen antworten nicht
+  });
+}
+async function onWorkerWaiting(worker) {
+  if (!worker || !navigator.serviceWorker.controller) return;
+  const next = await askVersion(worker);
+  // Die laufende Seite hat schon diese Version (z. B. beim ersten Umstieg): still aktivieren, nichts neu laden
+  if (next && !newer(next, APP_VERSION)) return worker.postMessage("SKIP_WAITING");
+  waitingWorker = worker;
+  const notes = (await loadChangelog()).filter((e) => newer(e.version, APP_VERSION));
+  showUpdateBanner(next || notes[0]?.version, notes);
+}
+function showUpdateBanner(version, notes) {
+  if (sessionStorage.getItem("clipcards.updateLater") === version) return;
+  $("#updateBar").hidden = false;
+  $("#updateVersion").textContent = version ? `Version ${version}` : "Neue Version";
+  $("#updateTitle").textContent = notes[0]?.title || "Verbesserungen und Fehlerbehebungen";
+  $("#updateBar").dataset.version = version || "";
+  $("#updateNotes").onclick = () => openChangelog(notes, true);
+}
+function renderChangelog(entries) {
+  return entries.map((e) => `
+    <div class="cl-entry">
+      <div class="cl-head"><b>Version ${esc(e.version)}</b><span>${esc(new Date(e.date + "T12:00").toLocaleDateString("de", { day: "numeric", month: "long", year: "numeric" }))}</span></div>
+      ${e.title ? `<div class="cl-title">${esc(e.title)}</div>` : ""}
+      <ul>${(e.changes || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+    </div>`).join("") || `<p class="note">Keine Einträge gefunden.</p>`;
+}
+async function openChangelog(entries, isUpdate) {
+  const list = entries || (await loadChangelog());
+  $("#clTitle").textContent = isUpdate ? "Was ist neu?" : "Alle Neuerungen";
+  $("#clIntro").textContent = isUpdate ? `Du nutzt gerade Version ${APP_VERSION}. Das bringt das Update:` : `Du nutzt Version ${APP_VERSION}.`;
+  $("#clBody").innerHTML = renderChangelog(list);
+  $("#clUpdate").hidden = !(isUpdate && waitingWorker);
+  if (!$("#changelogDialog").open) $("#changelogDialog").showModal();
+}
+function applyUpdate() {
+  if (!waitingWorker) return location.reload();
+  try { localStorage.setItem("clipcards.justUpdated", $("#updateBar").dataset.version || ""); } catch {}
+  $("#updateNow").disabled = true;
+  $("#updateNow").textContent = "Wird aktualisiert …";
+  waitingWorker.postMessage("SKIP_WAITING");
+}
+$("#updateNow").onclick = applyUpdate;
+$("#clUpdate").onclick = applyUpdate;
+$("#clClose").onclick = () => $("#changelogDialog").close();
+$("#updateLater").onclick = () => {
+  try { sessionStorage.setItem("clipcards.updateLater", $("#updateBar").dataset.version || ""); } catch {}
+  $("#updateBar").hidden = true;
+  toast("Okay, ich erinnere dich beim nächsten Öffnen.");
+};
+$("#versionBtn").onclick = () => openChangelog(null, false);
+$("#versionLabel").textContent = `Version ${APP_VERSION}`;
+
+if ("serviceWorker" in navigator) {
+  let reloading = false;
+  // Sobald die neue Version die Kontrolle übernimmt: einmal neu laden – aber nur, wenn der Nutzer es wollte
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloading || !waitingWorker) return;
+    reloading = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register("../sw.js").then((reg) => {
+    if (reg.waiting) onWorkerWaiting(reg.waiting);
+    reg.addEventListener("updatefound", () => {
+      const w = reg.installing;
+      w?.addEventListener("statechange", () => { if (w.state === "installed") onWorkerWaiting(w); });
+    });
+    // Regelmäßig nachsehen, ob es etwas Neues gibt
+    const check = () => reg.update().catch(() => {});
+    setInterval(check, 30 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+  }).catch(() => {});
+}
+// Nach einem Update kurz bestätigen
+try {
+  const just = localStorage.getItem("clipcards.justUpdated");
+  if (just !== null) { localStorage.removeItem("clipcards.justUpdated"); setTimeout(() => toast(`Aktualisiert auf Version ${APP_VERSION} ✓`), 600); }
+} catch {}
 
 // ---------- Start ----------
 applyAppearance();

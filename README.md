@@ -61,6 +61,15 @@ Auf der [Website](https://xeminz.github.io/clipcards/) auf **„App laden“** k
 
 Reines HTML/CSS/JavaScript ohne Build-Schritt und ohne Abhängigkeiten. Gehostet über GitHub Pages.
 
+## Updates veröffentlichen
+
+Neue Versionen werden nie automatisch eingespielt. Die App zeigt „Update verfügbar“ mit „Was ist neu?“, und der Nutzer entscheidet.
+
+Bei jeder Änderung an der App:
+1. `VERSION` in `sw.js` erhöhen
+2. `APP_VERSION` in `app/app.js` auf denselben Wert setzen
+3. Oben in `changelog.json` einen Eintrag mit Version, Datum, Titel und Änderungen ergänzen
+
 ## Lokal ausprobieren
 
 ```bash
