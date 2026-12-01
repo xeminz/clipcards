@@ -3,7 +3,7 @@
   "short_name": "ClipCards",
   "description": "YouTube-Video rein, Zusammenfassung und Lernkarten raus.",
   "lang": "de",
-  "id": "./app/",
+  "id": "/clipcards/app/",
   "start_url": "./app/",
   "scope": "./",
   "display": "standalone",
