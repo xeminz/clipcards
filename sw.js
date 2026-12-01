@@ -3,7 +3,7 @@
 // in der App auf „Jetzt aktualisieren“ klickt. So ändert sich nichts ungefragt.
 //
 // Neue Version veröffentlichen: VERSION hier, APP_VERSION in app/app.js und changelog.json anpassen.
-const VERSION = "1.7.1";
+const VERSION = "1.7.2";
 const CACHE = "clipcards-app-" + VERSION;
 
 // Dateien der App: kommen immer aus dem Speicher der aktiven Version
@@ -12,7 +12,6 @@ const APP_FILES = [
   "./app/app.js",
   "./app/motion.css",
   "./app/motion.js",
-  "./manifest.webmanifest",
   "./fonts/fonts.css",
   "./fonts/caveat-normal-latin-1.woff2",
   "./fonts/caveat-normal-latin-ext-0.woff2",
@@ -30,10 +29,20 @@ const APP_FILES = [
 ];
 const appPaths = new Set(APP_FILES.map((p) => new URL(p, self.location).pathname));
 
+// Vor 1.7.2 hatten ClipCards und Stundo dieselbe App-Kennung, und ClipCards startete als Stundo.
+// Wer noch so eine Version hat, bekommt dieses Update einmalig sofort. Danach wieder nur auf Wunsch.
+const FORCE_FROM_BELOW = "1.7.2";
+const older = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
+
 self.addEventListener("install", (e) => {
   // Frisch vom Server holen (nicht aus dem Browser-Cache), damit wirklich die neue Version gespeichert wird.
-  // Kein skipWaiting: Die neue Version wartet, bis der Nutzer zustimmt.
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(APP_FILES.map((p) => new Request(p, { cache: "reload" })))));
+  // Normalerweise kein skipWaiting: Die neue Version wartet, bis der Nutzer zustimmt.
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await c.addAll(APP_FILES.map((p) => new Request(p, { cache: "reload" })));
+    const installed = (await caches.keys()).filter((k) => k.startsWith("clipcards-app-") && k !== CACHE).map((k) => k.slice("clipcards-app-".length));
+    if (installed.some((v) => older(v, FORCE_FROM_BELOW))) self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (e) => {

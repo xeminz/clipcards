@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.7.2",
+    "date": "2026-12-01",
+    "title": "ClipCards startet wieder als ClipCards",
+    "changes": [
+      "Behoben: Wer ClipCards und Stundo installiert hatte, bekam beim Öffnen von ClipCards Stundo. Die beiden Apps haben jetzt eindeutige Kennungen.",
+      "Falls es bei dir passiert ist: ClipCards einmal entfernen (ohne Daten zu löschen) und neu installieren. Deine Karten bleiben erhalten."
+    ]
+  },
+  {
     "version": "1.7.1",
     "date": "2026-12-01",
     "title": "ClipCards und Stundo getrennt",

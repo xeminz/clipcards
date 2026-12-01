@@ -10,7 +10,7 @@
   "background_color": "#f6f5f2",
   "theme_color": "#d9480f",
   "related_applications": [
-    { "platform": "webapp", "url": "https://xeminz.github.io/clipcards/manifest.webmanifest" }
+    { "platform": "webapp", "url": "https://xeminz.github.io/clipcards/clipcards.webmanifest" }
   ],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

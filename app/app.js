@@ -1495,7 +1495,7 @@ $("#installBtn").onclick = async () => {
 };
 // ---------- Updates nur auf Wunsch ----------
 // Neue Versionen werden im Hintergrund vorbereitet. Aktiv werden sie erst nach Klick auf „Jetzt aktualisieren“.
-const APP_VERSION = "1.7.1";
+const APP_VERSION = "1.7.2";
 const vNum = (v) => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let waitingWorker = null;
