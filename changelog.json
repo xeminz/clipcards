@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.7.0",
+    "date": "2026-12-01",
+    "title": "Alles bewegt sich jetzt flüssiger",
+    "changes": [
+      "Ansichten bauen sich beim Wechseln sanft und nacheinander auf, Zahlen zählen hoch und Balken wachsen.",
+      "Fenster wie Einstellungen und Belohnungen öffnen und schließen weich, am Handy gleiten sie von unten herein.",
+      "Buttons geben beim Antippen ein kleines Feedback, unten in der Leiste gleitet die Markierung zum aktiven Bereich.",
+      "Wer im System „Bewegung reduzieren“ eingestellt hat, bekommt weiterhin eine ruhige Ansicht."
+    ]
+  },
+  {
     "version": "1.6.2",
     "date": "2026-11-30",
     "title": "Fehlerbehebung",

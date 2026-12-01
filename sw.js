@@ -3,13 +3,15 @@
 // in der App auf „Jetzt aktualisieren“ klickt. So ändert sich nichts ungefragt.
 //
 // Neue Version veröffentlichen: VERSION hier, APP_VERSION in app/app.js und changelog.json anpassen.
-const VERSION = "1.6.2";
+const VERSION = "1.7.0";
 const CACHE = "clipcards-app-" + VERSION;
 
 // Dateien der App: kommen immer aus dem Speicher der aktiven Version
 const APP_FILES = [
   "./app/",
   "./app/app.js",
+  "./app/motion.css",
+  "./app/motion.js",
   "./manifest.webmanifest",
   "./fonts/fonts.css",
   "./fonts/caveat-normal-latin-1.woff2",
