@@ -10,12 +10,23 @@
 <link rel="stylesheet" href="../legal.css">
 </head>
 <body>
-<nav>
-  <a class="logo" href="../"><img src="../icons/icon-192.png" alt="">ClipCards</a>
-  <a href="../datenschutz/">Datenschutz</a>
-</nav>
+<header class="nav">
+  <div class="wrap-wide">
+    <a class="nav-title" href="../"><img src="../icons/icon-192.png" alt="">ClipCards</a>
+    <nav class="nav-links" aria-label="Seiten">
+      <a href="../">Übersicht</a>
+      <a href="../impressum/" aria-current="page">Impressum</a>
+      <a href="../datenschutz/">Datenschutz</a>
+    </nav>
+    <a class="pill" href="../app/">App öffnen</a>
+  </div>
+</header>
 <main>
-  <h1>Impressum</h1>
+<div class="wrap">
+  <div class="page-head">
+    <p class="eyebrow">Rechtliches</p>
+    <h1>Impressum</h1>
+  </div>
   <div class="box">
     <p><b>Offenlegung gemäß § 25 Mediengesetz</b><br><span class="muted">Medieninhaber und Betreiber dieser Website</span></p>
     <p>
@@ -26,7 +37,7 @@
   </div>
 
   <h2>Über diese Website</h2>
-  <p>ClipCards ist ein privates, nicht-kommerzielles Open-Source-Projekt. Die Website informiert über die App und stellt sie kostenlos zur Verfügung. Inhalte, die eine Meinung bilden sollen, gibt es hier nicht. Der Quellcode ist öffentlich auf <a href="https://github.com/xeminz/clipcards" target="_blank" rel="noopener">GitHub</a> einsehbar.</p>
+  <p>ClipCards ist ein privates, nicht-kommerzielles Open-Source-Projekt. Die Website informiert über die App und stellt sie kostenlos im Browser und zum Installieren bereit. Inhalte, die eine Meinung bilden sollen, gibt es hier nicht. Der Quellcode ist öffentlich auf <a href="https://github.com/xeminz/clipcards" target="_blank" rel="noopener">GitHub</a> einsehbar.</p>
 
   <h2>Haftung für Inhalte</h2>
   <p>Die Zusammenfassungen und Lernkarten werden automatisch von einer KI (Google Gemini) erstellt. Sie können Fehler enthalten. Für die Richtigkeit, Vollständigkeit und Aktualität der erzeugten Inhalte wird keine Gewähr übernommen.</p>
@@ -36,7 +47,13 @@
 
   <h2>Urheberrecht</h2>
   <p>Der Quellcode von ClipCards ist auf GitHub veröffentlicht. Die verwendeten Schriften (Fraunces, Caveat, Inter) stehen unter der SIL Open Font License. Die Rechte an verlinkten YouTube-Videos und deren Vorschaubildern liegen bei den jeweiligen Urhebern.</p>
+</div>
 </main>
-<footer><a href="../">Startseite</a><a href="../app/">App</a><a href="../datenschutz/">Datenschutz</a></footer>
+<footer>
+  <div class="wrap-wide">
+    <span>© 2026 Emin Cviko. Ein privates Open-Source-Projekt aus Graz.</span>
+    <nav aria-label="Fußzeile"><a href="../">Startseite</a><a href="../app/">App</a><a href="../impressum/">Impressum</a><a href="../datenschutz/">Datenschutz</a><a href="https://github.com/xeminz/clipcards" target="_blank" rel="noopener">GitHub</a></nav>
+  </div>
+</footer>
 </body>
 </html>

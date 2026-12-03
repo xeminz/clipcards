@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ClipCards – Vom Video zur Karteikarte</title>
-<meta name="description" content="Füge einen YouTube-Link ein und bekomme in Sekunden eine Zusammenfassung und Lernkarten. Gratis, ohne Anmeldung, direkt im Browser oder als App.">
-<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#17140f" media="(prefers-color-scheme: dark)">
+<title>ClipCards – Lernkarten aus YouTube-Videos</title>
+<meta name="description" content="ClipCards erstellt aus einem YouTube-Video eine Zusammenfassung, 5 bis 10 Lernkarten und ein Quiz. Kostenlos, ohne Konto, mit Wiederholungsplan.">
+<meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="clipcards.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -15,8 +15,8 @@
 <meta property="og:url" content="https://xeminz.github.io/clipcards/">
 <meta property="og:site_name" content="ClipCards">
 <meta property="og:locale" content="de_AT">
-<meta property="og:title" content="ClipCards – Vom Video zur Karteikarte">
-<meta property="og:description" content="YouTube-Link rein, Zusammenfassung, Lernkarten und Quiz raus. Gratis, ohne Anmeldung, auf Deutsch.">
+<meta property="og:title" content="ClipCards – Lernkarten aus YouTube-Videos">
+<meta property="og:description" content="Zusammenfassung, Lernkarten und Quiz aus jedem YouTube-Video. Kostenlos, ohne Konto, auf Deutsch.">
 <meta property="og:image" content="https://xeminz.github.io/clipcards/icons/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -26,407 +26,689 @@
 </script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  /* Stil: Lernheft und Karteikasten. Papier, Tinte, ein Rotstift. */
   :root {
-    --paper: #f6f1e7; --paper-2: #ede5d6; --card: #fffdf7; --ink: #1d1914; --ink-2: #4b443a; --muted: #81776a;
-    --line: #ddd3c2; --rule: #cddff0; --margin: #e7a1a1; --red: #c8410b; --red-soft: #f8e3d4;
-    --hand: #2b4c9a;
+    --bg: #fbfbfd; --alt: #f5f5f7; --card: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7;
+    --accent: #d9480f; --accent-hover: #c2410c; --link: #c2410c; --accent-soft: #fdeee6;
+    --ok: #1d8348; --ok-soft: #e6f4ea;
+    --paper: #fffdf8; --rule: #dde8f2; --margin: #eeb5aa;
+    --dark: #000000; --dark-card: #1d1d1f; --dark-text: #f5f5f7; --dark-muted: #a1a1a6;
+    --nav-bg: rgba(251,251,253,.8);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --paper: #17140f; --paper-2: #201c16; --card: #231e18; --ink: #f1ebe0; --ink-2: #cbc2b3; --muted: #978d7e;
-      --line: #3a3229; --rule: #2c3846; --margin: #6c3b3b; --red: #ff8047; --red-soft: #3b2417;
-      --hand: #9db6ff;
+      --bg: #000000; --alt: #0f0f10; --card: #1c1c1e; --text: #f5f5f7; --muted: #a1a1a6; --line: #38383a;
+      --accent: #ff6b2c; --accent-hover: #ff7f45; --link: #ff8a52; --accent-soft: #2b1b12;
+      --ok: #34c759; --ok-soft: #12291a;
+      --paper: #232019; --rule: #303b47; --margin: #6e3b34;
+      --dark-card: #1c1c1e;
+      --nav-bg: rgba(22,22,23,.8);
     }
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  a { color: inherit; }
-  p, h1, h2, h3, ol, ul, dl, dd { margin: 0; padding: 0; }
-  ol, ul { list-style: none; }
-  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
-  .serif { font-family: Fraunces, Georgia, serif; }
-  .hand { font-family: Caveat, "Comic Sans MS", cursive; font-weight: 600; color: var(--hand); }
-  section[id] { scroll-margin-top: 70px; }
-  ::selection { background: var(--red-soft); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.47 Inter, system-ui, -apple-system, sans-serif; letter-spacing: -.022em; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
+  h1, h2, h3 { text-wrap: balance; }
+  .lead { text-wrap: pretty; }
+  ul, ol { list-style: none; }
+  section[id] { scroll-margin-top: 52px; }
+  ::selection { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+  .wrap { width: min(980px, calc(100% - 44px)); margin: 0 auto; }
+  .wrap-wide { width: min(1260px, calc(100% - 44px)); margin: 0 auto; }
 
-  /* Kopfzeile: über die ganze Breite, mit Linie */
-  .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  .top .wrap { display: flex; align-items: center; gap: 28px; height: 62px; }
-  .logo { display: flex; align-items: center; gap: 9px; font: 700 20px/1 Fraunces, Georgia, serif; text-decoration: none; letter-spacing: -.01em; }
-  .logo img { width: 26px; height: 26px; border-radius: 6px; }
-  .top nav { display: flex; gap: 24px; margin-left: auto; }
-  .top nav a { font-size: 15px; color: var(--ink-2); text-decoration: none; }
-  .top nav a:hover, .top nav a.active { color: var(--ink); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-  .open { font-size: 15px; font-weight: 600; text-decoration: none; padding: 9px 16px; border: 1.5px solid var(--ink); border-radius: 8px; white-space: nowrap; transition: background-color .2s, color .2s; }
-  .open:hover { background: var(--ink); color: var(--paper); }
+  /* Typografie */
+  .eyebrow { font-size: 21px; line-height: 1.19; font-weight: 600; letter-spacing: .011em; color: var(--accent); }
+  .h-xl { font-size: clamp(48px, 8vw, 96px); line-height: 1.04; font-weight: 600; letter-spacing: -.015em; }
+  .h-l { font-size: clamp(40px, 5.6vw, 64px); line-height: 1.06; font-weight: 600; letter-spacing: -.009em; }
+  .h-m { font-size: clamp(32px, 4vw, 48px); line-height: 1.08; font-weight: 600; letter-spacing: -.003em; }
+  .h-s { font-size: 28px; line-height: 1.14; font-weight: 600; letter-spacing: .007em; }
+  .lead { font-size: clamp(19px, 2vw, 24px); line-height: 1.33; font-weight: 400; letter-spacing: .009em; color: var(--muted); }
+  .lead b { color: var(--text); font-weight: 600; }
+  .center { text-align: center; }
+  .tlink { color: var(--link); font-size: 17px; }
+  .tlink:hover { text-decoration: underline; }
+  .tlink::after { content: " ›"; }
 
   /* Buttons */
-  .btn { display: inline-flex; align-items: center; gap: 9px; height: 48px; padding: 0 20px; border-radius: 8px; font: 600 16px/1 Inter, sans-serif; text-decoration: none; border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; transition: translate .15s, box-shadow .15s; }
-  .btn:hover { translate: 0 -2px; box-shadow: 0 3px 0 var(--red); }
-  .btn:active { translate: 0 0; box-shadow: none; }
-  .btn svg { width: 18px; height: 18px; }
-  .link { font-weight: 600; font-size: 16px; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 5px; transition: text-decoration-color .2s; }
-  .link:hover { text-decoration-color: var(--red); }
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 11px 22px; border-radius: 980px; border: 0; background: var(--accent); color: #fff; font: 400 17px/1.17 Inter, sans-serif; letter-spacing: -.022em; cursor: pointer; transition: background-color .2s; white-space: nowrap; }
+  .pill:hover { background: var(--accent-hover); }
+  .pill.secondary { background: transparent; color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
+  .pill.secondary:hover { background: var(--link); color: #fff; }
+  .pill svg { width: 16px; height: 16px; }
+  .ctas { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 32px; }
+
+  /* Navigation */
+  .nav { position: sticky; top: 0; z-index: 50; height: 52px; background: var(--nav-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid transparent; transition: border-color .3s; }
+  .nav.scrolled { border-bottom-color: color-mix(in srgb, var(--text) 12%, transparent); }
+  .nav .wrap-wide { display: flex; align-items: center; height: 100%; gap: 24px; }
+  .nav-title { display: flex; align-items: center; gap: 9px; font-size: 21px; font-weight: 600; letter-spacing: .011em; margin-right: auto; }
+  .nav-title img { width: 24px; height: 24px; border-radius: 6px; }
+  .nav-links { display: flex; gap: 22px; }
+  .nav-links a { font-size: 12px; letter-spacing: -.01em; color: var(--text); opacity: .8; }
+  .nav-links a:hover { opacity: 1; color: var(--link); }
+  .nav .pill { min-height: 0; padding: 5px 13px; font-size: 12px; }
 
   /* Hero */
-  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; padding: 72px 0 88px; }
-  .eyebrow { font-size: 15px; color: var(--ink-2); margin-bottom: 20px; }
-  .eyebrow b { color: var(--red); font-weight: 600; }
-  .hero h1 { font: 700 clamp(48px, 7vw, 92px)/.98 Fraunces, Georgia, serif; letter-spacing: -.035em; }
-  .hero h1 .mark { position: relative; white-space: nowrap; }
-  .hero h1 .mark svg { position: absolute; left: -2%; bottom: -.06em; width: 104%; height: .3em; overflow: visible; }
-  .hero h1 .mark path { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; }
-  .lead { font-size: 19px; color: var(--ink-2); margin: 28px 0 30px; max-width: 30em; }
-  .try { display: flex; max-width: 540px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--card); overflow: hidden; transition: box-shadow .2s; }
-  .try:focus-within { box-shadow: 4px 4px 0 var(--red); }
-  .try input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 16px Inter, sans-serif; padding: 0 16px; height: 54px; outline: none; }
-  .try input::placeholder { color: var(--muted); }
-  .try button { border: 0; border-left: 1.5px solid var(--ink); background: var(--red); color: #fff; font: 600 16px Inter, sans-serif; padding: 0 22px; cursor: pointer; white-space: nowrap; }
-  .try button:hover { filter: brightness(1.08); }
-  .hero-btns { display: flex; align-items: center; gap: 22px; margin-top: 18px; flex-wrap: wrap; }
-  .msg { font-size: 15px; color: var(--ink-2); margin-top: 12px; max-width: 34em; }
-  .msg:empty { display: none; }
-  .fine { font-size: 14px; color: var(--muted); margin-top: 26px; }
+  .hero { padding: 80px 0 0; text-align: center; overflow: hidden; }
+  .hero .eyebrow { margin-bottom: 14px; }
+  .hero h1 { max-width: 17ch; margin: 0 auto; }
+  .hero .lead { max-width: 640px; margin: 22px auto 0; }
+  .stage { position: relative; width: min(1040px, calc(100% - 44px)); margin: 72px auto 0; padding-bottom: 40px; }
 
-  /* Karteikarten */
-  .ruled { background-color: var(--card);
-    background-image: linear-gradient(to right, transparent 34px, var(--margin) 34px, var(--margin) 35.5px, transparent 35.5px),
-                      repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
-    background-position: 0 0, 0 52px; background-size: 100% 100%, 100% calc(100% - 52px); background-repeat: no-repeat; }
-  .deck { position: relative; height: 440px; }
-  .ix { position: absolute; width: 330px; height: 214px; border-radius: 4px; border: 1px solid var(--line); padding: 16px 20px 16px 48px;
-        box-shadow: 0 1px 1px rgba(29,25,20,.06), 0 12px 24px -16px rgba(29,25,20,.35); }
-  .ix small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 14px; }
-  .ix p { font: 500 20px/32px Fraunces, Georgia, serif; letter-spacing: -.01em; }
-  .ix.a { top: 4px; left: 6%; rotate: -6deg; }
-  .ix.b { top: 74px; right: 0; rotate: 4deg; }
-  .ix.c { top: 186px; left: 14%; rotate: -1deg; cursor: pointer; perspective: 1200px; border: 0; padding: 0; box-shadow: none; background: none; }
-  .ix.c .in { position: relative; width: 100%; height: 100%; transition: transform .6s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
-  .ix.c.show .in { transform: rotateY(180deg); }
-  .ix.c .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 4px; border: 1px solid var(--line); padding: 16px 20px 16px 48px;
-        box-shadow: 0 2px 2px rgba(29,25,20,.06), 0 26px 40px -24px rgba(29,25,20,.5); }
-  .ix.c .back { transform: rotateY(180deg); }
-  .ix.c .back p { color: var(--red); }
-  .note { position: absolute; font-size: 24px; line-height: 1.1; display: flex; align-items: flex-end; gap: 4px; }
-  .note svg { width: 46px; height: 38px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .deck .note { bottom: -6px; right: 4%; rotate: -4deg; }
+  /* Laptop */
+  .laptop { position: relative; width: 88%; margin: 0 auto; }
+  .lid { background: #1d1d1f; border-radius: 20px 20px 0 0; padding: 14px 14px 0; box-shadow: 0 0 0 1px #3a3a3c inset, 0 40px 80px -30px rgba(0,0,0,.45); }
+  .lid::before { content: ""; position: absolute; top: 5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #3a3a3c; }
+  .screen { aspect-ratio: 16 / 10; border-radius: 6px 6px 0 0; overflow: hidden; background: var(--alt); text-align: left; display: grid; grid-template-columns: 26% 1fr; font-size: 12px; letter-spacing: -.01em; }
+  .base { position: relative; height: 16px; width: 112%; margin-left: -6%; border-radius: 0 0 16px 16px; background: linear-gradient(#d2d2d7, #a1a1a6 60%, #86868b); }
+  .base::before { content: ""; position: absolute; left: 50%; top: 0; width: 14%; height: 6px; margin-left: -7%; border-radius: 0 0 8px 8px; background: #86868b; }
+  @media (prefers-color-scheme: dark) { .base { background: linear-gradient(#5a5a5e, #3a3a3c 60%, #2c2c2e); } .base::before { background: #2c2c2e; } }
+  .s-side { background: color-mix(in srgb, var(--card) 70%, var(--alt)); border-right: 1px solid var(--line); padding: 16px 10px; }
+  .s-brand { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; margin: 0 6px 14px; }
+  .s-brand img { width: 16px; height: 16px; border-radius: 4px; }
+  .s-h { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 6px 5px; }
+  .s-side li { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 6px; color: var(--muted); }
+  .s-side li.on { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .s-side li i { width: 7px; height: 7px; border-radius: 2px; flex: none; }
+  .s-side li span { margin-left: auto; font-size: 10.5px; }
+  .s-main { padding: 22px 26px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .s-top { display: flex; align-items: center; gap: 8px; }
+  .s-top b { font: 600 17px/1.2 Fraunces, Georgia, serif; letter-spacing: -.02em; }
+  .s-chip { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 980px; background: var(--accent-soft); color: var(--accent); }
+  .s-progress { display: flex; align-items: center; gap: 10px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .s-progress i { flex: 1; height: 5px; border-radius: 9px; background: var(--line); position: relative; overflow: hidden; }
+  .s-progress i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 37%; background: var(--accent); border-radius: 9px; }
+  .lined { background-color: var(--paper); border: 1px solid var(--line); border-radius: 8px;
+    background-image: linear-gradient(to right, transparent 34px, var(--margin) 34px, var(--margin) 35px, transparent 35px), repeating-linear-gradient(to bottom, transparent 0 25px, var(--rule) 25px 26px);
+    background-position: 0 0, 0 34px; }
+  .s-card { flex: 1; padding: 12px 18px 14px 48px; }
+  .s-card small { display: block; font-size: 9px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); line-height: 20px; }
+  .s-card p { font: 500 clamp(13px, 1.8vw, 19px)/26px Fraunces, Georgia, serif; letter-spacing: -.01em; color: var(--text); margin-top: 4px; }
+  .s-card em { display: inline-block; margin-top: 8px; font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 980px; }
+  .s-grade { display: flex; justify-content: center; gap: 8px; }
+  .s-grade span { font-size: 11px; font-weight: 600; padding: 6px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); }
+  .s-grade span.yes { background: #2f7d4f; border-color: #2f7d4f; color: #fff; }
 
-  /* Kapitel */
-  .chapter { padding: 96px 0; border-top: 1px solid var(--line); }
-  .chap-head { display: grid; grid-template-columns: 220px 1fr; gap: 32px; margin-bottom: 56px; }
-  .chap-head .no { font: 500 15px/1.4 Inter, sans-serif; color: var(--muted); padding-top: 12px; }
-  .chap-head .no b { display: block; font: 700 15px Inter, sans-serif; color: var(--red); }
-  .chap-head h2 { font: 700 clamp(34px, 4.6vw, 56px)/1.04 Fraunces, Georgia, serif; letter-spacing: -.03em; max-width: 14em; }
-  .chap-head p { font-size: 18px; color: var(--ink-2); margin-top: 16px; max-width: 36em; }
+  /* Handy */
+  .phone { position: absolute; right: 0; bottom: 0; width: 23%; min-width: 150px; aspect-ratio: 9 / 19; border-radius: 34px; background: #1d1d1f; padding: 8px; box-shadow: 0 0 0 1px #3a3a3c inset, 0 30px 60px -20px rgba(0,0,0,.5); }
+  .phone-screen { position: relative; height: 100%; border-radius: 27px; overflow: hidden; background: var(--alt); display: flex; flex-direction: column; padding: 34px 10px 12px; text-align: left; font-size: 10px; gap: 8px; }
+  .phone-screen::before { content: ""; position: absolute; top: 8px; left: 50%; width: 30%; height: 14px; margin-left: -15%; border-radius: 9px; background: #000; }
+  .p-h { font: 600 13px/1.2 Fraunces, Georgia, serif; }
+  .p-stat { background: var(--card); border-radius: 10px; padding: 8px 10px; }
+  .p-stat small { display: block; color: var(--muted); font-size: 8.5px; font-weight: 600; }
+  .p-stat b { font-size: 17px; letter-spacing: -.02em; }
+  .p-week { display: flex; gap: 3px; margin-top: 5px; }
+  .p-week i { flex: 1; height: 10px; border-radius: 3px; background: var(--line); }
+  .p-week i.on { background: var(--accent); }
+  .p-act { border-radius: 10px; padding: 10px; color: #fff; background: linear-gradient(135deg, #34a36a, #1f6d47); }
+  .p-act small { display: block; font-size: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+  .p-act b { font: 600 12px/1.25 Fraunces, Georgia, serif; }
+  .p-tab { margin-top: auto; display: flex; justify-content: space-around; border-top: 1px solid var(--line); padding-top: 7px; color: var(--muted); font-size: 7.5px; font-weight: 600; }
+  .p-tab span:first-child { color: var(--accent); }
 
-  /* Beispiel: Zusammenfassung + Karten */
-  .sample { display: grid; grid-template-columns: 220px 1.15fr .85fr; gap: 32px; align-items: start; }
-  .sample .src { font-size: 14px; color: var(--muted); line-height: 1.5; }
-  .sample .src .thumb { aspect-ratio: 16/9; border-radius: 6px; background: #1d1914; position: relative; margin-bottom: 12px; overflow: hidden; }
-  .sample .src .thumb::before { content: ""; position: absolute; inset: 0; background:
-      radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--red) 70%, transparent) 0 3px, transparent 4px),
-      radial-gradient(circle at 50% 30%, rgba(246,241,231,.6) 0 3px, transparent 4px),
-      radial-gradient(circle at 50% 60%, rgba(246,241,231,.6) 0 3px, transparent 4px),
-      radial-gradient(circle at 70% 45%, rgba(246,241,231,.6) 0 3px, transparent 4px); }
-  .sample .src .thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .sample .src .thumb i { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 3px; border-radius: 2px; background: rgba(246,241,231,.25); }
-  .sample .src .thumb i::before { content: ""; position: absolute; inset: 0; width: var(--play, 38%); background: var(--red); border-radius: inherit; }
-  .sample .src b { display: block; color: var(--ink); font-weight: 600; font-size: 15px; }
-  .handout { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 30px 34px; box-shadow: 0 12px 24px -18px rgba(29,25,20,.3); }
-  .handout h3 { font: 700 26px/1.2 Fraunces, Georgia, serif; letter-spacing: -.015em; margin: 4px 0 16px; }
-  .handout .lbl { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .handout p { font-size: 16px; color: var(--ink-2); line-height: 1.7; }
-  .handout p + p { margin-top: 12px; }
-  .ts { display: inline-block; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--red); background: var(--red-soft); border-radius: 4px; padding: 0 6px; margin-right: 4px; line-height: 1.6; }
-  .handout mark { background: linear-gradient(transparent 55%, color-mix(in srgb, #ffd95a 70%, transparent) 55%); color: inherit; }
-  @media (prefers-color-scheme: dark) { .handout mark { background: linear-gradient(transparent 55%, rgba(255,200,60,.28) 55%); } }
-  .qa { display: grid; gap: 12px; }
-  .qa li { border: 1px solid var(--line); border-radius: 4px; background: var(--card); padding: 14px 16px 14px 18px; border-left: 3px solid var(--margin); }
-  .qa .q { font: 500 17px/1.4 Fraunces, Georgia, serif; }
-  .qa .a { font-size: 14.5px; color: var(--ink-2); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
-  .qa .more { border: 0; background: none; padding: 4px 0 0; font-size: 22px; }
+  /* Abschnitte */
+  .sec { padding: 120px 0; }
+  .sec.alt { background: var(--alt); }
+  .sec.black { background: var(--dark); color: var(--dark-text); }
+  .sec-head { margin-bottom: 56px; }
+  .sec-head .lead { margin-top: 18px; max-width: 640px; }
+  .sec-head.center .lead { margin-left: auto; margin-right: auto; }
 
-  /* Funktionen als Verzeichnis */
-  .index { border-top: 2px solid var(--ink); }
-  .index li { display: grid; grid-template-columns: 220px 1fr 1fr; gap: 32px; padding: 26px 0; border-bottom: 1px solid var(--line); align-items: start; }
-  .index .k { font-size: 14px; color: var(--muted); padding-top: 4px; font-variant-numeric: tabular-nums; }
-  .index h3 { font: 700 23px/1.25 Fraunces, Georgia, serif; letter-spacing: -.01em; }
-  .index p { color: var(--ink-2); font-size: 16px; }
-  .timeline { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 6px; position: relative; }
-  .timeline::before { content: ""; position: absolute; left: 6px; right: 8%; top: 6px; height: 2px; background: var(--line); }
-  .timeline::after { content: ""; position: absolute; left: 6px; top: 6px; height: 2px; background: var(--red); width: calc((100% - 8% - 6px) * var(--tl, 1)); transition: width 2.2s cubic-bezier(.65,0,.35,1) .2s; }
-  .timeline span { position: relative; z-index: 1; font-size: 13px; color: var(--muted); padding-top: 22px; }
-  .timeline span::before { content: ""; position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--red); transition: background-color .3s; transition-delay: var(--dd, 0s); }
-  .timeline span.on::before { background: var(--red); }
-  .timeline span b { display: block; color: var(--ink); font-weight: 600; font-size: 15px; }
+  /* Highlights-Leiste */
+  .rail-wrap { position: relative; }
+  .rail { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px max(22px, calc((100vw - 1260px) / 2)) 30px; scroll-padding-left: max(22px, calc((100vw - 1260px) / 2)); }
+  .rail::-webkit-scrollbar { display: none; }
+  .hl { flex: none; scroll-snap-align: start; width: min(372px, 82vw); height: 560px; border-radius: 28px; background: var(--card); padding: 36px 32px 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+  .hl.dark { background: var(--dark-card); color: var(--dark-text); }
+  @media (prefers-color-scheme: light) { .hl.dark { background: #000; } }
+  .hl small { font-size: 14px; font-weight: 600; letter-spacing: -.016em; color: var(--accent); }
+  .hl h3 { margin-top: 8px; font-size: 28px; line-height: 1.14; font-weight: 600; letter-spacing: .007em; }
+  .hl .vis { margin-top: auto; padding-bottom: 32px; }
+  .rail-ctrl { display: flex; justify-content: flex-end; gap: 14px; width: min(1260px, calc(100% - 44px)); margin: 0 auto; }
+  .rail-ctrl button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); cursor: pointer; display: grid; place-items: center; transition: background-color .2s, opacity .2s; }
+  .rail-ctrl button:hover { background: color-mix(in srgb, var(--text) 15%, transparent); }
+  .rail-ctrl button:disabled { opacity: .35; cursor: default; }
+  .rail-ctrl svg { width: 16px; height: 16px; }
 
-  /* Ablauf: drei Karten */
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding-left: 252px; }
-  .step { position: relative; min-height: 230px; border: 1px solid var(--line); border-radius: 4px; padding: 14px 20px 18px 48px; box-shadow: 0 12px 24px -18px rgba(29,25,20,.35); }
-  .step:nth-child(1) { rotate: -1.2deg; } .step:nth-child(2) { rotate: .8deg; translate: 0 14px; } .step:nth-child(3) { rotate: -.5deg; }
-  .step .n { font-size: 44px; line-height: 38px; display: block; height: 40px; }
-  .step h3 { font: 700 20px/32px Fraunces, Georgia, serif; }
-  .step p { font-size: 15px; line-height: 32px; color: var(--ink-2); }
-  .step a { color: var(--red); }
+  /* Inhalte der Highlights */
+  .sum { background: var(--paper); border-radius: 14px; padding: 18px; font-size: 13.5px; line-height: 1.55; color: var(--muted); border: 1px solid var(--line); }
+  .sum b { display: block; color: var(--text); font: 600 16px/1.3 Fraunces, Georgia, serif; margin-bottom: 8px; }
+  .sum .ts { display: inline-block; font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 5px; padding: 0 5px; margin-right: 4px; }
+  .flip { perspective: 1200px; height: 210px; cursor: pointer; }
+  .flip .in { position: relative; height: 100%; transition: transform .7s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+  .flip.on .in { transform: rotateY(180deg); }
+  .flip .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 14px 18px 14px 48px; }
+  .flip .face.back { transform: rotateY(180deg); }
+  .flip small { display: block; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); line-height: 22px; }
+  .flip p { font: 500 19px/26px Fraunces, Georgia, serif; color: #1d1d1f; margin-top: 4px; }
+  @media (prefers-color-scheme: dark) { .flip p { color: var(--text); } }
+  .flip .back p { color: var(--accent); font-style: italic; }
+  .flip-hint { margin-top: 12px; font-size: 13px; color: var(--dark-muted); text-align: center; }
+  .opts { display: grid; gap: 8px; }
+  .opts li { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 11px 12px; font-size: 14px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+  .opts li em { font-style: normal; flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+  .opts li.right { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .opts li.right em { background: var(--ok); color: #fff; box-shadow: none; }
+  .opts li.why { background: none; padding: 4px 2px 0; font-size: 13px; color: var(--muted); }
+  .count { text-align: center; }
+  .count b { display: block; font-size: 120px; line-height: 1; font-weight: 600; letter-spacing: -.04em; background: linear-gradient(180deg, #ff9f6b, #d9480f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .count span { display: block; margin-top: 6px; color: var(--dark-muted); font-size: 15px; }
+  .count .meter { height: 6px; border-radius: 9px; background: #3a3a3c; margin: 22px 0 8px; overflow: hidden; }
+  .count .meter i { display: block; height: 100%; width: 58%; border-radius: 9px; background: #34c759; }
+  .count small { color: var(--dark-muted); font-weight: 400; font-size: 13px; }
+  .linkchip { display: flex; align-items: center; gap: 10px; border-radius: 14px; background: color-mix(in srgb, var(--text) 5%, transparent); padding: 14px; font-size: 13px; color: var(--muted); }
+  .linkchip i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; font-style: normal; font-size: 14px; }
+  .linkchip span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .linkchip b { display: block; color: var(--text); font-size: 14px; }
+
+  /* Zahlen */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 24px; }
+  .stat { text-align: center; }
+  .stat b { display: block; white-space: nowrap; font-size: clamp(48px, 6vw, 72px); line-height: 1.05; font-weight: 600; letter-spacing: -.02em; background: linear-gradient(135deg, #ff8a4c 0%, #d9480f 55%, #a8320a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; margin-top: 10px; font-size: 17px; color: var(--muted); max-width: 14em; margin-left: auto; margin-right: auto; }
+
+  /* Wiederholungsplan (schwarz) */
+  .plan-vis { position: relative; margin: 72px auto 0; max-width: 860px; }
+  .plan-line { display: grid; grid-template-columns: repeat(6, 1fr); position: relative; }
+  .plan-line::before { content: ""; position: absolute; top: 15px; left: calc(100% / 12); right: calc(100% / 12); height: 2px; background: linear-gradient(90deg, #ff8a4c, #d9480f); opacity: .9; }
+  .plan-line li { position: relative; text-align: center; }
+  .plan-line li::before { content: ""; display: block; width: 32px; height: 32px; margin: 0 auto 18px; border-radius: 50%; background: #1d1d1f; box-shadow: 0 0 0 2px #ff6b2c, 0 0 24px rgba(255,107,44,.45); }
+  .plan-line li:first-child::before { background: #ff6b2c; }
+  .plan-line b { display: block; font-size: 28px; font-weight: 600; letter-spacing: -.01em; }
+  .plan-line span { font-size: 14px; color: var(--dark-muted); }
+  .plan-note { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .plan-note div { background: var(--dark-card); border-radius: 22px; padding: 28px; }
+  .plan-note h3 { font-size: 21px; font-weight: 600; letter-spacing: .011em; }
+  .plan-note p { margin-top: 8px; color: var(--dark-muted); font-size: 17px; }
+  .sec.black .lead { color: var(--dark-muted); }
+
+  /* Kacheln */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .tile { border-radius: 28px; background: var(--card); padding: 36px 32px; min-height: 300px; display: flex; flex-direction: column; }
+  .tile.span2 { grid-column: span 2; }
+  .tile .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 22px; }
+  .tile .ic svg { width: 22px; height: 22px; }
+  .tile h3 { font-size: 24px; line-height: 1.17; font-weight: 600; letter-spacing: .009em; }
+  .tile p { margin-top: 10px; color: var(--muted); font-size: 17px; }
+  .tile .vis { margin-top: auto; padding-top: 28px; }
+  .exam { display: flex; align-items: center; gap: 18px; border-radius: 16px; padding: 16px 18px; background: var(--alt); border-left: 4px solid #2f7d4f; }
+  .exam div { flex: 1; font-size: 14px; color: var(--muted); }
+  .exam div b { display: block; font-size: 16px; color: var(--text); font-weight: 600; }
+  .exam strong { font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -.02em; text-align: center; }
+  .exam strong small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 4px; }
+
+  /* Datenschutz */
+  .privacy { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 28px; }
+  .privacy li { text-align: center; }
+  .privacy .ic { width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 50%; display: grid; place-items: center; background: var(--alt); color: var(--accent); }
+  .sec.alt .privacy .ic { background: var(--card); }
+  .privacy .ic svg { width: 28px; height: 28px; }
+  .privacy h3 { font-size: 19px; font-weight: 600; letter-spacing: .012em; }
+  .privacy p { margin-top: 8px; font-size: 15px; color: var(--muted); }
+  .privacy-link { margin-top: 48px; text-align: center; }
+
+  /* Ablauf */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: s; }
+  .step { border-radius: 28px; background: var(--card); padding: 36px 32px; }
+  .step::before { counter-increment: s; content: counter(s); display: block; font-size: 64px; line-height: 1; font-weight: 600; letter-spacing: -.03em; background: linear-gradient(135deg, #ff8a4c, #d9480f); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 22px; }
+  .step h3 { font-size: 24px; line-height: 1.17; font-weight: 600; }
+  .step p { margin-top: 10px; color: var(--muted); font-size: 17px; }
+  .step a { color: var(--link); }
+  .step a:hover { text-decoration: underline; }
 
   /* Fragen */
-  .faq { border-top: 2px solid var(--ink); margin-left: 252px; }
+  .faq { max-width: 820px; margin: 0 auto; }
   .faq details { border-bottom: 1px solid var(--line); }
-  .faq summary { list-style: none; cursor: pointer; padding: 20px 44px 20px 0; position: relative; font: 500 20px/1.35 Fraunces, Georgia, serif; }
+  .faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 0; font-size: 21px; font-weight: 600; letter-spacing: .011em; }
   .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::before, .faq summary::after { content: ""; position: absolute; right: 8px; top: 50%; width: 16px; height: 2px; background: var(--ink); transition: rotate .3s; }
-  .faq summary::after { rotate: 90deg; }
-  .faq details[open] summary::after { rotate: 0deg; }
-  .faq summary:hover { color: var(--red); }
-  .faq details p { color: var(--ink-2); padding: 0 44px 22px 0; max-width: 42em; }
-  .faq a { color: var(--red); }
+  .faq summary::after { content: "+"; flex: none; font-size: 28px; font-weight: 400; color: var(--muted); transition: rotate .3s; }
+  .faq details[open] summary::after { rotate: 45deg; }
+  .faq details p { padding: 0 48px 26px 0; font-size: 17px; color: var(--muted); }
+  .faq a { color: var(--link); }
+  .faq a:hover { text-decoration: underline; }
 
-  /* Installieren */
-  .install { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-left: 252px; align-items: start; }
-  .install .lead { margin: 0 0 24px; font-size: 18px; }
-  .plats { border-top: 2px solid var(--ink); }
-  .plats li { padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .plats b { display: block; font-size: 15px; }
-  .plats span { font-size: 15px; color: var(--ink-2); }
+  /* Abschluss */
+  .final { text-align: center; }
+  .try { display: flex; gap: 8px; max-width: 560px; margin: 40px auto 0; padding: 6px; border-radius: 980px; background: var(--card); box-shadow: 0 0 0 1px var(--line); transition: box-shadow .2s; }
+  .try:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+  .try input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: 17px Inter, sans-serif; letter-spacing: -.022em; padding: 0 18px; outline: none; }
+  .try input::placeholder { color: var(--muted); }
+  .final .ctas { margin-top: 26px; }
+  .msg { max-width: 560px; margin: 16px auto 0; font-size: 15px; color: var(--muted); }
+  .hero-note { margin-top: 18px; font-size: 14px; color: var(--muted); }
+  .hero-note a { color: var(--link); }
+  .hero-note a:hover { text-decoration: underline; }
+  .msg:empty { display: none; }
+  .platforms { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--line); }
+  .platforms li { max-width: 240px; font-size: 14px; color: var(--muted); }
+  .platforms b { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; font-weight: 600; }
 
-  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
-  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
-  footer .sp { flex: 1; display: flex; align-items: center; gap: 10px; }
-  footer img { width: 22px; height: 22px; border-radius: 5px; }
-  footer a { text-decoration: none; }
-  footer a:hover { color: var(--ink); text-decoration: underline; }
+  /* Fußzeile */
+  footer { background: var(--alt); color: var(--muted); font-size: 12px; line-height: 1.34; letter-spacing: -.01em; }
+  footer .wrap { padding: 18px 0 22px; }
+  .f-note { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .f-note p + p { margin-top: 8px; }
+  .f-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 20px 0; }
+  .f-cols h4 { color: var(--text); font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+  .f-cols li + li { margin-top: 7px; }
+  .f-cols a:hover { text-decoration: underline; color: var(--text); }
+  .f-bottom { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--line); }
+  .f-bottom a:hover { text-decoration: underline; }
 
-  @media (max-width: 1000px) {
-    .chap-head { grid-template-columns: 1fr; gap: 8px; }
-    .chap-head .no { padding: 0; }
-    .chap-head .no b { display: inline; margin-right: 8px; }
-    .sample { grid-template-columns: 1fr 1fr; }
-    .sample .src { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; }
-    .sample .src .thumb { width: 180px; flex: none; margin: 0; }
-    .index li { grid-template-columns: 1fr 1.4fr; gap: 8px 32px; }
-    .index .k { grid-column: 1 / -1; padding: 0; }
-    .timeline { grid-column: 1 / -1; }
-    .steps, .faq, .install { padding-left: 0; margin-left: 0; }
+  /* Einblenden */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .fade { opacity: 0; translate: 0 40px; transition: opacity 1s cubic-bezier(.16,1,.3,1), translate 1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0s); }
+    .js .fade.in { opacity: 1; translate: 0 0; }
+    .js .stage { opacity: 0; scale: .94; translate: 0 40px; transition: opacity 1.4s cubic-bezier(.16,1,.3,1) .25s, scale 1.4s cubic-bezier(.16,1,.3,1) .25s, translate 1.4s cubic-bezier(.16,1,.3,1) .25s; }
+    .js.ready .stage { opacity: 1; scale: 1; translate: 0 0; }
+    .js .hero-text > * { opacity: 0; translate: 0 18px; transition: opacity .9s cubic-bezier(.16,1,.3,1), translate .9s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0s); }
+    .js.ready .hero-text > * { opacity: 1; translate: 0 0; }
   }
-  @media (max-width: 860px) {
-    .top nav { display: none; }
-    .open { margin-left: auto; }
-    .hero { grid-template-columns: 1fr; padding: 48px 0 56px; gap: 28px; }
-    .deck { height: 420px; max-width: 460px; width: 100%; margin: 0 auto; }
-    .sample { grid-template-columns: 1fr; }
-    .steps { grid-template-columns: 1fr; gap: 20px; }
-    .step { min-height: 0; }
-    .step:nth-child(2) { translate: 0; }
-    .install { grid-template-columns: 1fr; gap: 28px; }
+
+  @media (max-width: 1068px) {
+    .nav-links { display: none; }
+    .sec { padding: 100px 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .tile.span2 { grid-column: span 2; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .privacy { grid-template-columns: 1fr 1fr; }
   }
-  @media (max-width: 600px) {
-    .wrap { padding: 0 18px; }
-    .chapter { padding: 64px 0; }
-    .index li { grid-template-columns: 1fr; }
-    .timeline { grid-template-columns: repeat(3, 1fr); row-gap: 18px; }
-    .timeline::before, .timeline::after { display: none; }
-    .ix { width: 280px; height: 190px; }
-    .ix p { font-size: 17px; line-height: 28px; }
-    .ix.a { left: 0; } .ix.c { left: 3%; top: 176px; }
-    .deck .note { right: 0; bottom: -10px; }
-    .handout { padding: 22px 20px; }
-    .sample .src .thumb { width: 120px; }
-    .try { flex-direction: column; }
-    .try input { flex: none; }
-    .try button { height: 50px; border-left: 0; border-top: 1.5px solid var(--ink); }
+  @media (max-width: 734px) {
+    body { font-size: 17px; }
+    .hero { padding-top: 56px; }
+    .ctas { flex-direction: column; gap: 18px; }
+    .stage { margin-top: 48px; }
+    .laptop { width: 100%; }
+    .lid { padding: 7px 7px 0; border-radius: 12px 12px 0 0; }
+    .screen { grid-template-columns: 1fr; }
+    .s-side { display: none; }
+    .s-main { padding: 12px; gap: 8px; }
+    .s-card p { line-height: 22px; }
+    .phone { display: none; }
+    .sec { padding: 80px 0; }
+    .sec-head { margin-bottom: 40px; }
+    .hl { height: 500px; padding: 28px 24px 0; }
+    .tiles, .steps { grid-template-columns: 1fr; }
+    .tile.span2 { grid-column: span 1; }
+    .tile { min-height: 0; padding: 30px 26px; }
+    .plan-line { grid-template-columns: repeat(3, 1fr); row-gap: 28px; }
+    .plan-line::before { display: none; }
+    .plan-note { grid-template-columns: 1fr; }
+    .privacy { grid-template-columns: 1fr; gap: 36px; }
+    .faq summary { font-size: 19px; }
+    .faq details p { padding-right: 0; }
+    .try { flex-direction: column; border-radius: 22px; padding: 8px; }
+    .try input { height: 48px; padding: 0 12px; }
+    .try .pill { width: 100%; }
+    .f-cols { grid-template-columns: 1fr 1fr; }
+    .count b { font-size: 96px; }
   }
 </style>
-<link rel="stylesheet" href="motion.css">
-<script>document.documentElement.classList.add("motion");setTimeout(function(){var d=document.documentElement;if(!d.classList.contains("m-ok"))d.classList.remove("motion")},3000)</script>
-<script src="motion.js" defer></script>
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 
-<header class="top">
-  <div class="wrap">
-    <a class="logo" href="./"><img src="icons/icon-192.png" alt="">ClipCards</a>
-    <nav>
-      <a href="#beispiel">Beispiel</a>
+<header class="nav" id="nav">
+  <div class="wrap-wide">
+    <a class="nav-title" href="./"><img src="icons/icon-192.png" alt="">ClipCards</a>
+    <nav class="nav-links" aria-label="Seitenbereiche">
+      <a href="#highlights">Überblick</a>
+      <a href="#plan">Wiederholung</a>
       <a href="#funktionen">Funktionen</a>
-      <a href="#ablauf">So geht's</a>
-      <a href="#faq">Fragen</a>
-      <a href="#download">Installieren</a>
+      <a href="#datenschutz">Datenschutz</a>
+      <a href="#fragen">Fragen</a>
     </nav>
-    <a class="open" href="app/">App öffnen</a>
+    <a class="pill" href="app/">App öffnen</a>
   </div>
 </header>
 
 <main>
-<div class="wrap">
-  <div class="hero">
-    <div class="hero-text">
-      <p class="eyebrow">Für Lernvideos auf YouTube · <b>gratis</b> und ohne Anmeldung</p>
-      <h1>Vom Video zur <span class="mark">Karteikarte.<svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 12 C 60 5, 130 3, 200 7 S 280 14, 296 6"/></svg></span></h1>
-      <p class="lead">Link einfügen, kurz warten, lernen. ClipCards sieht sich das Video an und schreibt dir eine Zusammenfassung und 5 bis 10 Lernkarten. Immer auf Deutsch, auch wenn das Video englisch ist.</p>
-      <form class="try" action="app/" method="get">
-        <input name="url" type="url" placeholder="YouTube-Link einfügen" aria-label="YouTube-Link" required>
-        <button type="submit">Karten erstellen</button>
-      </form>
-      <div class="hero-btns">
-        <button type="button" class="btn" data-install>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
-          <span data-install-label>App installieren</span>
+  <section class="hero">
+    <div class="wrap hero-text">
+      <p class="eyebrow">ClipCards</p>
+      <h1 class="h-xl">Aus Videos werden Lernkarten.</h1>
+      <p class="lead">Füg einen YouTube-Link ein, und ClipCards erstellt eine Zusammenfassung, <b>5 bis 10 Lernkarten</b> und ein Quiz. Auf Deutsch, auch wenn das Video englisch ist.</p>
+      <div class="ctas">
+        <button type="button" class="pill" data-install>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+          <span data-install-label data-default="Download">Download</span>
         </button>
-        <a class="link" href="app/?demo">oder erst ein Beispiel ansehen</a>
+        <a class="tlink" href="app/?demo">Beispiel ohne Anmeldung ansehen</a>
       </div>
       <p class="msg" data-msg></p>
-      <p class="fine">Klappt mit normalen Videos, Shorts und youtu.be-Links, auch ohne Untertitel.</p>
+      <p class="hero-note">Kostenlos für Windows, macOS, Linux, Android und iPhone. Oder direkt <a href="app/">im Browser öffnen</a>.</p>
     </div>
 
-    <div class="deck" aria-hidden="true">
-      <div class="ix a ruled"><small>Biologie · Karte 3</small><p>Wo in der Pflanzenzelle findet die Photosynthese statt?</p></div>
-      <div class="ix b ruled"><small>Geschichte · Karte 7</small><p>Warum fiel 1989 die Berliner Mauer?</p></div>
-      <div class="ix c" id="demo">
-        <div class="in">
-          <div class="face ruled"><small>Informatik · Karte 1</small><p>Was speichert ein einzelnes Neuron in einem neuronalen Netz?</p></div>
-          <div class="face back ruled"><small>Antwort</small><p>Eine Zahl zwischen 0 und 1, seine „Aktivierung“.</p></div>
+    <div class="stage" aria-hidden="true">
+      <div class="laptop">
+        <div class="lid">
+          <div class="screen">
+            <div class="s-side">
+              <div class="s-brand"><img src="icons/icon-192.png" alt="">ClipCards</div>
+              <ul><li class="on">Übersicht</li></ul>
+              <div class="s-h">Fächer</div>
+              <ul>
+                <li><i style="background:#2563eb"></i>Informatik<span>3</span></li>
+                <li><i style="background:#2f7d4f"></i>Biologie<span>2</span></li>
+                <li><i style="background:#9333ea"></i>Geschichte<span>4</span></li>
+              </ul>
+              <div class="s-h">Heute</div>
+              <ul>
+                <li>Fällig<span>8</span></li>
+                <li>Lernserie<span>5 Tage</span></li>
+              </ul>
+            </div>
+            <div class="s-main">
+              <div class="s-top"><b>Was ist ein neuronales Netz?</b><span class="s-chip">Informatik</span></div>
+              <div class="s-progress"><span>3 / 8 gewusst</span><i></i><span>5 übrig</span></div>
+              <div class="lined s-card">
+                <small>Antwort · Stufe 2 von 5</small>
+                <p>Eine Zahl zwischen 0 und 1, die „Aktivierung“ des Neurons.</p>
+                <em>▶ Im Video ab ca. 4:14</em>
+              </div>
+              <div class="s-grade"><span>Nochmal</span><span class="yes">Gewusst</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="base"></div>
+      </div>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="p-h">Guten Morgen!</div>
+          <div class="p-stat"><small>Lernserie</small><b>5 Tage</b><div class="p-week"><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+          <div class="p-stat"><small>Heute gelernt</small><b>12 / 20</b></div>
+          <div class="p-act"><small>Wiederholen</small><b>Heute fällig: 8 Karten</b></div>
+          <div class="p-tab"><span>Übersicht</span><span>Bibliothek</span><span>Neu</span></div>
         </div>
       </div>
-      <div class="note hand"><svg viewBox="0 0 46 38"><path d="M42 30 C 34 12, 20 6, 6 8"/><path d="M12 2 L 5 8 L 12 14"/></svg>antippen</div>
     </div>
-  </div>
-</div>
+  </section>
 
-<section class="chapter" id="beispiel">
-  <div class="wrap">
-    <div class="chap-head">
-      <div class="no"><b>01</b>Das Ergebnis</div>
-      <div>
-        <h2>Ein 19-Minuten-Video, auf eine Seite gebracht.</h2>
-        <p>So sieht es aus, wenn ClipCards fertig ist: eine Zusammenfassung mit Zeitmarken zum Nachschauen und Karten, die dich abfragen.</p>
+  <section class="sec alt" id="highlights">
+    <div class="wrap-wide sec-head fade">
+      <h2 class="h-l">Auf einen Blick.</h2>
+    </div>
+    <div class="rail-wrap">
+      <div class="rail" id="rail">
+        <article class="hl">
+          <small>Zusammenfassung</small>
+          <h3>Das ganze Video auf einer Seite, meist in 10 bis 40 Sekunden.</h3>
+          <div class="vis">
+            <div class="sum"><b>Neuronale Netze</b><span class="ts">0:40</span>Ein Netz erkennt handgeschriebene Ziffern. Es besteht aus Schichten von Neuronen. <span class="ts">8:25</span>Lernen heißt, Gewichte und Bias anzupassen.</div>
+          </div>
+        </article>
+        <article class="hl dark">
+          <small>Lernkarten</small>
+          <h3>Frage vorne, Antwort hinten. Antippen zum Umdrehen.</h3>
+          <div class="vis">
+            <div class="flip" id="flip">
+              <div class="in">
+                <div class="face lined"><small>Informatik · Karte 1</small><p>Was speichert ein einzelnes Neuron?</p></div>
+                <div class="face back lined"><small>Antwort</small><p>Eine Zahl zwischen 0 und 1, seine Aktivierung.</p></div>
+              </div>
+            </div>
+            <p class="flip-hint">Probier es aus.</p>
+          </div>
+        </article>
+        <article class="hl">
+          <small>Quiz</small>
+          <h3>5 Fragen pro Video, jede mit Erklärung.</h3>
+          <div class="vis">
+            <ul class="opts">
+              <li><em>A</em>Im Zellkern</li>
+              <li class="right"><em>B</em>In den Chloroplasten</li>
+              <li><em>C</em>In der Zellwand</li>
+              <li class="why">Dort wird Lichtenergie in Zucker umgewandelt.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="hl dark">
+          <small>Prüfungen</small>
+          <h3>Schularbeit eintragen, Tage herunterzählen.</h3>
+          <div class="vis count">
+            <b>6</b>
+            <span>Tage bis Biologie</span>
+            <div class="meter"><i></i></div>
+            <small>7 von 12 Karten sitzen · heute 1 Karte empfohlen</small>
+          </div>
+        </article>
+        <article class="hl">
+          <small>Teilen</small>
+          <h3>Ein ganzes Fach als Link an Freunde schicken.</h3>
+          <div class="vis">
+            <div class="linkchip"><i>✓</i><span><b>Link kopiert</b>…/clipcards/app/#s=7VbbbtswDP0V…</span></div>
+          </div>
+        </article>
+      </div>
+      <div class="rail-ctrl">
+        <button type="button" id="railPrev" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" id="railNext" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
     </div>
-    <div class="sample">
-      <div class="src">
-        <div class="thumb" aria-hidden="true">
-          <svg viewBox="0 0 160 90"><g stroke="currentColor" stroke-width=".6" opacity=".35" style="color:#f6f1e7"><path d="M48 36 L80 27 M48 36 L80 54 M80 27 L112 40 M80 54 L112 40"/></g></svg>
-          <i></i>
-        </div>
-        <div><b>Erklärvideo: Was ist ein neuronales Netz?</b>Englisch, ohne deutsche Untertitel · 19 Min.</div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head center fade">
+        <h2 class="h-m">Was aus einem Video entsteht.</h2>
       </div>
-      <article class="handout">
-        <span class="lbl">Zusammenfassung</span>
-        <h3>Neuronale Netze, einfach erklärt</h3>
-        <p><span class="ts">00:40</span>Ein neuronales Netz erkennt zum Beispiel handgeschriebene Ziffern. Es besteht aus Schichten von <mark>Neuronen, die jeweils eine Zahl zwischen 0 und 1 speichern</mark>.</p>
-        <p><span class="ts">03:10</span>Die erste Schicht bekommt die Pixel des Bildes, die letzte hat zehn Neuronen, eines pro Ziffer. Dazwischen liegen versteckte Schichten.</p>
-        <p><span class="ts">08:25</span>Jede Verbindung hat ein <mark>Gewicht</mark>, jedes Neuron einen Bias. „Lernen“ heißt: diese Zahlen so lange anpassen, bis die Antworten stimmen.</p>
-      </article>
-      <ol class="qa">
-        <li><p class="q">Was speichert ein einzelnes Neuron?</p><p class="a">Eine Zahl zwischen 0 und 1, seine Aktivierung.</p></li>
-        <li><p class="q">Wie viele Neuronen hat die letzte Schicht beim Ziffern-Erkennen?</p><p class="a">Zehn, eines für jede Ziffer von 0 bis 9.</p></li>
-        <li><p class="q">Was verändert das Netz beim Lernen?</p><p class="a">Seine Gewichte und Bias-Werte.</p></li>
-        <li class="more hand">+ 5 weitere Karten und ein Quiz</li>
+      <div class="stats">
+        <div class="stat fade"><b>5–10</b><span>Lernkarten pro Video</span></div>
+        <div class="stat fade"><b>5</b><span>Quizfragen mit Erklärung</span></div>
+        <div class="stat fade"><b>10–40</b><span>Sekunden dauert es meist bis zu den Karten</span></div>
+        <div class="stat fade"><b>0 €</b><span>kostet ClipCards, ohne Werbung</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec black" id="plan">
+    <div class="wrap">
+      <div class="sec-head center fade" style="margin-bottom:0">
+        <p class="eyebrow">Wiederholung nach Plan</p>
+        <h2 class="h-l" style="margin-top:14px">Du lernst nur, was heute fällig ist.</h2>
+        <p class="lead">Jede Karte, die du weißt, steigt eine Stufe auf und kommt erst später wieder. Was du nicht wusstest, fragt ClipCards in derselben Runde noch einmal ab.</p>
+      </div>
+      <div class="plan-vis fade">
+        <ol class="plan-line">
+          <li><b>heute</b><span>neu</span></li>
+          <li><b>1</b><span>Tag</span></li>
+          <li><b>3</b><span>Tage</span></li>
+          <li><b>7</b><span>Tage</span></li>
+          <li><b>14</b><span>Tage</span></li>
+          <li><b>30</b><span>Tage</span></li>
+        </ol>
+        <div class="plan-note">
+          <div><h3>Heute fällig</h3><p>Die Übersicht zeigt jeden Tag, wie viele Karten dran sind. Bei installierter App steht die Zahl am Symbol.</p></div>
+          <div><h3>Lernserie und Tagesziel</h3><p>Ein einstellbares Tagesziel von 10 bis 50 Karten und eine Lernserie zeigen, wie regelmäßig du lernst.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec alt" id="funktionen">
+    <div class="wrap">
+      <div class="sec-head fade">
+        <h2 class="h-l">Weitere Funktionen.</h2>
+      </div>
+      <div class="tiles">
+        <article class="tile span2 fade">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <h3>Fächer und Prüfungen</h3>
+          <p>Videos nach Fach sortieren und das Datum der Schularbeit eintragen. ClipCards zählt die Tage herunter und empfiehlt, wie viele Karten du heute lernst.</p>
+          <div class="vis"><div class="exam"><div><b>Biologie</b>7 von 12 Karten sitzen · heute 1 Karte empfohlen</div><strong>6<small>Tage</small></strong></div></div>
+        </article>
+        <article class="tile fade">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg></div>
+          <h3>Auch ohne Untertitel</h3>
+          <p>Die KI sieht sich das Video selbst an. Englische Videos, Shorts und youtu.be-Links klappen genauso.</p>
+        </article>
+        <article class="tile fade">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg></div>
+          <h3>Zur Stelle im Video</h3>
+          <p>Jede neue Karte verlinkt ungefähr auf die Minute, in der das Thema erklärt wird.</p>
+        </article>
+        <article class="tile fade">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></div>
+          <h3>Vorlesen</h3>
+          <p>Karten und Zusammenfassung lassen sich vorlesen, das Tempo stellst du selbst ein.</p>
+        </article>
+        <article class="tile fade">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+          <h3>Anki und Quizlet</h3>
+          <p>Karten bearbeiten, eigene ergänzen und als Datei exportieren, die beide Apps importieren.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="datenschutz">
+    <div class="wrap">
+      <div class="sec-head center fade">
+        <p class="eyebrow">Datenschutz</p>
+        <h2 class="h-l" style="margin-top:14px">Deine Karten bleiben auf deinem Gerät.</h2>
+        <p class="lead">ClipCards hat keinen eigenen Server. Gespeichert wird im Browser, und die KI-Anfragen gehen direkt an Google.</p>
+      </div>
+      <ul class="privacy">
+        <li class="fade">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+          <h3>Kein Konto</h3><p>Keine Anmeldung, keine E-Mail-Adresse.</p>
+        </li>
+        <li class="fade">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+          <h3>Im Browser gespeichert</h3><p>Mit „Sichern“ nimmst du alles als Datei auf ein anderes Gerät mit.</p>
+        </li>
+        <li class="fade">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l2 2M15 8l2 2"/></svg></div>
+          <h3>Dein eigener Schlüssel</h3><p>Die Anfragen nutzen dein eigenes Gratis-Kontingent bei Google.</p>
+        </li>
+        <li class="fade">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+          <h3>Offener Quellcode</h3><p>Der gesamte Code liegt öffentlich auf GitHub.</p>
+        </li>
+      </ul>
+      <p class="privacy-link fade"><a class="tlink" href="datenschutz/">Datenschutzerklärung lesen</a></p>
+    </div>
+  </section>
+
+  <section class="sec alt" id="ablauf">
+    <div class="wrap">
+      <div class="sec-head center fade">
+        <h2 class="h-l">Drei Schritte bis zur ersten Karte.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step fade"><h3>Schlüssel holen</h3><p>Einmalig bei <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> einen kostenlosen Gemini-Schlüssel erstellen. Die App erklärt jeden Klick.</p></li>
+        <li class="step fade"><h3>Link einfügen</h3><p>YouTube-Link kopieren, in ClipCards einfügen und auf „Karten machen“ klicken.</p></li>
+        <li class="step fade"><h3>Lernen</h3><p>Zusammenfassung lesen, Karten umdrehen, Quiz machen. Den Rest plant ClipCards.</p></li>
       </ol>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="chapter" id="funktionen">
-  <div class="wrap">
-    <div class="chap-head">
-      <div class="no"><b>02</b>Funktionen</div>
-      <div>
-        <h2>Damit es nicht beim Anschauen bleibt.</h2>
-        <p>Ein Video ist schnell geschaut und genauso schnell vergessen. Hängen bleibt, wozu du Fragen beantwortet hast.</p>
+  <section class="sec" id="fragen">
+    <div class="wrap">
+      <div class="sec-head center fade">
+        <h2 class="h-l">Häufige Fragen.</h2>
+      </div>
+      <div class="faq fade">
+        <details><summary>Kostet ClipCards etwas?</summary><p>Nein. ClipCards ist kostenlos und ohne Werbung. Für die KI brauchst du einen kostenlosen Schlüssel von Google; dessen Gratis-Kontingent reicht für viele Videos am Tag.</p></details>
+        <details><summary>Wozu brauche ich einen Gemini-Schlüssel?</summary><p>Die KI, die sich das Video ansieht, läuft bei Google. Mit deinem eigenen Schlüssel nutzt du dein eigenes Gratis-Kontingent, das sonst niemand verbraucht. Ohne Schlüssel kannst du dir das <a href="app/?demo">Beispiel</a> ansehen.</p></details>
+        <details><summary>Wo werden meine Karten gespeichert?</summary><p>Nur im Browser auf deinem Gerät. Es gibt weder Server noch Konto. Mit „Sichern“ lädst du alles als Datei herunter und stellst es auf einem anderen Gerät wieder her.</p></details>
+        <details><summary>Funktioniert das mit jedem Video?</summary><p>Mit allen öffentlichen YouTube-Videos, auch ohne Untertitel und in anderen Sprachen. Am besten eignen sich Erklärvideos. Videos über etwa 30 Minuten können das Gratis-Kontingent übersteigen.</p></details>
+        <details><summary>Sind die Karten immer richtig?</summary><p>Die KI kann sich irren. Du kannst jede Karte bearbeiten oder löschen und mit „▶ Im Video“ an der passenden Stelle nachprüfen.</p></details>
+        <details><summary>Ändert sich die App ohne mein Zutun?</summary><p>Nein. Neue Versionen zeigt die App als „Update verfügbar“ mit einer Liste der Änderungen. Installiert wird erst, wenn du auf „Jetzt aktualisieren“ klickst.</p></details>
+        <details><summary>Wie erreiche ich den Entwickler?</summary><p>Die Kontaktadresse steht im <a href="impressum/">Impressum</a>.</p></details>
       </div>
     </div>
-    <ul class="index">
-      <li>
-        <span class="k">Lernen</span>
-        <h3>Wiederholung nach Plan</h3>
-        <p>Was du kannst, kommt erst nach Tagen wieder. Was du nicht wusstest, gleich nochmal. So rutscht der Stoff ins Langzeitgedächtnis.</p>
-        <div class="timeline" aria-hidden="true"><span><b>heute</b>neu</span><span><b>1</b>Tag</span><span><b>3</b>Tage</span><span><b>7</b>Tage</span><span><b>14</b>Tage</span><span><b>30</b>Tage</span></div>
-      </li>
-      <li><span class="k">Lernen</span><h3>Quiz mit Erklärung</h3><p>Multiple Choice zu jedem Video. Bei falschen Antworten steht dabei, warum.</p></li>
-      <li><span class="k">Planen</span><h3>Fächer und Prüfungen</h3><p>Videos in Fächer sortieren, die Schularbeit eintragen und jeden Tag sehen, wie viel noch offen ist.</p></li>
-      <li><span class="k">Teilen</span><h3>Per Link verschicken</h3><p>Ein Video oder ein ganzes Fach an Freunde schicken. Die Karten stecken im Link selbst, kein Server dazwischen.</p></li>
-      <li><span class="k">Teilen</span><h3>Nach Anki und Quizlet</h3><p>Karten bearbeiten, eigene dazuschreiben und mit einem Klick exportieren.</p></li>
-      <li><span class="k">Technik</span><h3>Schaut das ganze Video</h3><p>Nicht nur die Untertitel. Deshalb klappen auch Videos ohne Untertitel und in anderen Sprachen.</p></li>
-      <li><span class="k">Daten</span><h3>Bleibt auf deinem Gerät</h3><p>Kein Konto, kein Server. Mit „Sichern“ nimmst du alles als Datei auf ein anderes Gerät mit.</p></li>
-    </ul>
-  </div>
-</section>
+  </section>
 
-<section class="chapter" id="ablauf">
-  <div class="wrap">
-    <div class="chap-head">
-      <div class="no"><b>03</b>So geht's</div>
-      <div><h2>Drei Schritte bis zur ersten Karte.</h2></div>
-    </div>
-    <ol class="steps">
-      <li class="step ruled"><span class="n hand">1</span><h3>Gratis-Schlüssel holen</h3><p>Einmal bei <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> einen Schlüssel erstellen. Die App zeigt dir, wie.</p></li>
-      <li class="step ruled"><span class="n hand">2</span><h3>Link einfügen</h3><p>YouTube-Link kopieren, einfügen, „Karten machen“. Nach ein paar Sekunden ist alles da.</p></li>
-      <li class="step ruled"><span class="n hand">3</span><h3>Abfragen lassen</h3><p>Zusammenfassung lesen, Karten umdrehen, Quiz machen. ClipCards sagt dir, wann du wiederholen solltest.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="chapter" id="faq">
-  <div class="wrap">
-    <div class="chap-head">
-      <div class="no"><b>04</b>Fragen</div>
-      <div><h2>Was oft gefragt wird.</h2></div>
-    </div>
-    <div class="faq">
-      <details><summary>Kostet ClipCards etwas?</summary><p>Nein. ClipCards ist gratis und ohne Werbung. Für die KI brauchst du einen kostenlosen Schlüssel von Google. Dessen Gratis-Kontingent reicht für viele Videos am Tag.</p></details>
-      <details><summary>Wozu brauche ich einen Gemini-Schlüssel?</summary><p>Die KI, die sich das Video ansieht, läuft bei Google. Mit deinem eigenen Schlüssel nutzt du dein eigenes Gratis-Kontingent, und niemand anderes verbraucht es. Die App zeigt dir in drei Schritten, wie du ihn bekommst. Ohne Schlüssel kannst du dir das <a href="app/?demo">Beispiel</a> ansehen.</p></details>
-      <details><summary>Wo werden meine Karten gespeichert?</summary><p>Nur in deinem Browser, auf deinem Gerät. Es gibt keinen Server und kein Konto. Mit „Sichern“ lädst du alles als Datei herunter und kannst es auf einem anderen Gerät wiederherstellen.</p></details>
-      <details><summary>Funktioniert das mit jedem Video?</summary><p>Mit allen öffentlichen YouTube-Videos, auch ohne Untertitel und in anderen Sprachen. Am besten klappen Erklärvideos. Sehr lange Videos (über etwa 30 Minuten) können das Gratis-Kontingent sprengen.</p></details>
-      <details><summary>Wie funktioniert die Wiederholung nach Plan?</summary><p>Jede Karte steigt eine Stufe auf, wenn du sie weißt, und kommt dann erst nach 1, 3, 7, 14 oder 30 Tagen wieder. Was du nicht wusstest, kommt gleich nochmal. So lernst du nur das, was gerade dran ist.</p></details>
-      <details><summary>Kann ich meine Karten mit Freunden teilen?</summary><p>Ja. Mit „Teilen“ wird ein Video oder ein ganzes Fach zu einem Link. Die Karten stecken komprimiert im Link selbst und gehen an keinen Server.</p></details>
-      <details><summary>Sind die Karten immer richtig?</summary><p>Meistens, aber die KI kann sich irren. Darum kannst du jede Karte bearbeiten, löschen oder eigene hinzufügen. Mit „▶ Im Video“ springst du direkt zur passenden Stelle und prüfst nach.</p></details>
-    </div>
-  </div>
-</section>
-
-<section class="chapter" id="download">
-  <div class="wrap">
-    <div class="chap-head">
-      <div class="no"><b>05</b>Installieren</div>
-      <div><h2>Als App auf jedem Gerät.</h2></div>
-    </div>
-    <div class="install">
-      <div>
-        <p class="lead">ClipCards bekommt ein eigenes Fenster und ein Symbol, startet auch ohne Internet und aktualisiert sich selbst.</p>
-        <div class="hero-btns" style="margin-top:0">
-          <button class="btn" data-install>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
-            <span data-install-label>App installieren</span>
+  <section class="sec alt final" id="installieren">
+    <div class="wrap">
+      <div class="fade">
+        <h2 class="h-l">Probier es mit deinem nächsten Video.</h2>
+        <form class="try" action="app/" method="get">
+          <input name="url" type="url" placeholder="YouTube-Link einfügen" aria-label="YouTube-Link" required>
+          <button class="pill" type="submit">Karten erstellen</button>
+        </form>
+        <div class="ctas">
+          <button type="button" class="pill secondary" data-install>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+            <span data-install-label data-default="App installieren">App installieren</span>
           </button>
-          <a class="link" href="app/">Im Browser nutzen</a>
+          <a class="tlink" href="app/">Im Browser öffnen</a>
         </div>
         <p class="msg" data-msg></p>
       </div>
-      <ul class="plats">
-        <li><b>Windows, Mac, Linux</b><span>In Chrome oder Edge „App installieren“ oder das Symbol rechts in der Adressleiste.</span></li>
-        <li><b>Android</b><span>In Chrome „App installieren“ oder Menü ⋮ → „App installieren“.</span></li>
-        <li><b>iPhone und iPad</b><span>In Safari „Teilen“ → „Zum Home-Bildschirm“.</span></li>
+      <ul class="platforms fade">
+        <li><b>Windows, macOS, Linux</b>In Chrome oder Edge über „App installieren“ oder das Symbol in der Adressleiste.</li>
+        <li><b>Android</b>In Chrome über „App installieren“ oder im Menü ⋮.</li>
+        <li><b>iPhone und iPad</b>In Safari über „Teilen“ und „Zum Home-Bildschirm“.</li>
       </ul>
     </div>
-  </div>
-</section>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span class="sp"><img src="icons/icon-192.png" alt="">© 2026 ClipCards · gebaut von xeminz</span>
-    <a href="app/">App</a>
-    <a href="app/?neu">Neuigkeiten</a>
-    <a href="https://github.com/xeminz/clipcards" target="_blank" rel="noopener">GitHub</a>
-    <a href="impressum/">Impressum</a>
-    <a href="datenschutz/">Datenschutz</a>
+    <div class="f-note">
+      <p>Für neue Videos ist ein kostenloser Gemini-Schlüssel von Google nötig. Wie viele Anfragen das Gratis-Kontingent erlaubt, legt Google fest.</p>
+      <p>Die Zusammenfassungen und Lernkarten erstellt eine KI. Sie können Fehler enthalten.</p>
+    </div>
+    <div class="f-cols">
+      <div><h4>ClipCards</h4><ul><li><a href="app/">App öffnen</a></li><li><a href="app/?demo">Beispiel</a></li><li><a href="app/?neu">Neuigkeiten</a></li></ul></div>
+      <div><h4>Projekt</h4><ul><li><a href="https://github.com/xeminz/clipcards" target="_blank" rel="noopener">Quellcode auf GitHub</a></li><li><a href="#fragen">Häufige Fragen</a></li><li><a href="#installieren">Installieren</a></li></ul></div>
+      <div><h4>Rechtliches</h4><ul><li><a href="impressum/">Impressum</a></li><li><a href="datenschutz/">Datenschutz</a></li></ul></div>
+    </div>
+    <div class="f-bottom">
+      <span>© 2026 Emin Cviko. Ein privates Open-Source-Projekt aus Graz.</span>
+      <a href="app/?neu" id="footVersion">Neuigkeiten</a>
+    </div>
   </div>
 </footer>
 
 <script>
-  document.getElementById("demo").onclick = (e) => e.currentTarget.classList.toggle("show");
+  const root = document.documentElement;
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("ready")));
+  setTimeout(() => root.classList.add("ready"), 600); // falls requestAnimationFrame nicht läuft (z. B. Tab im Hintergrund)
+  document.querySelectorAll(".hero-text > *").forEach((el, i) => el.style.setProperty("--d", i * 0.1 + "s"));
+
+  // Kopfzeile bekommt beim Scrollen eine Linie
+  const nav = document.getElementById("nav");
+  const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // Inhalte beim Scrollen einblenden
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -10% 0px" }) : null;
+  document.querySelectorAll(".fade").forEach((el) => {
+    const sib = [...el.parentElement.children].filter((c) => c.classList.contains("fade"));
+    el.style.setProperty("--d", Math.min(sib.indexOf(el), 4) * 0.08 + "s");
+    io ? io.observe(el) : el.classList.add("in");
+  });
+
+  // Highlights-Leiste: Pfeile
+  const rail = document.getElementById("rail");
+  const prev = document.getElementById("railPrev"), next = document.getElementById("railNext");
+  const step = () => rail.querySelector(".hl").getBoundingClientRect().width + 20;
+  prev.onclick = () => rail.scrollBy({ left: -step(), behavior: "smooth" });
+  next.onclick = () => rail.scrollBy({ left: step(), behavior: "smooth" });
+  const updateRail = () => {
+    prev.disabled = rail.scrollLeft < 8;
+    next.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
+  };
+  rail.addEventListener("scroll", updateRail, { passive: true });
+  addEventListener("resize", updateRail);
+  updateRail();
+
+  // Karte zum Umdrehen
+  document.getElementById("flip").onclick = (e) => e.currentTarget.classList.toggle("on");
+
+  // Aktuelle Version aus changelog.json
+  fetch("changelog.json", { cache: "no-store" }).then((r) => r.json()).then((list) => {
+    const v = list[0];
+    if (v) document.getElementById("footVersion").textContent = `Version ${v.version} · Neuigkeiten`;
+  }).catch(() => {});
 
   // Installieren: echter Dialog, wenn der Browser ihn anbietet. Ist ClipCards schon installiert,
   // wird aus dem Button „App öffnen“. Sonst gibt es eine passende Anleitung.
@@ -434,33 +716,35 @@
   let installed = false;
   const standalone = matchMedia("(display-mode: standalone)").matches;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const setLabels = (t) => document.querySelectorAll("[data-install-label]").forEach((l) => (l.textContent = t));
+  const setLabels = (t) => document.querySelectorAll("[data-install-label]").forEach((l) => (l.textContent = t ?? l.dataset.default));
   const markInstalled = () => { installed = true; setLabels("App öffnen"); };
-  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; installed = false; setLabels("App installieren"); });
-  window.addEventListener("appinstalled", () => { markInstalled(); say(null, "Installiert! Du findest ClipCards jetzt bei deinen Apps."); });
+  let lastButton = null;
+  // Meldung erscheint unter dem Button, der geklickt wurde
+  const say = (text, button = lastButton) => {
+    const box = button?.closest(".hero-text, .final")?.querySelector("[data-msg]") || document.querySelector("[data-msg]");
+    box.textContent = text;
+  };
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; installed = false; setLabels(); });
+  window.addEventListener("appinstalled", () => { markInstalled(); say("Installiert. Du findest ClipCards jetzt bei deinen Apps."); });
   if (standalone) markInstalled();
   navigator.getInstalledRelatedApps?.().then((apps) => { if (apps.length) markInstalled(); }).catch(() => {});
-
-  function say(button, text) {
-    const box = button?.closest("section, .hero")?.querySelector("[data-msg]") || document.querySelector("[data-msg]");
-    box.textContent = text;
-  }
   document.querySelectorAll("[data-install]").forEach((b) => b.addEventListener("click", async () => {
+    lastButton = b;
     if (installEvent) {
       installEvent.prompt();
       const { outcome } = await installEvent.userChoice;
       installEvent = null;
-      if (outcome === "accepted") { markInstalled(); say(b, "Installiert! Du findest ClipCards jetzt bei deinen Apps."); }
+      if (outcome === "accepted") { markInstalled(); say("Installiert. Du findest ClipCards jetzt bei deinen Apps."); }
       return;
     }
     if (installed) {
-      say(b, "ClipCards ist schon installiert. Öffne es über Startmenü, Desktop oder Startbildschirm, oder klick in der Adressleiste auf „In App öffnen“.");
+      say("ClipCards ist schon installiert. Öffne es über Startmenü, Desktop oder Startbildschirm oder klick in der Adressleiste auf „In App öffnen“.");
       setTimeout(() => (location.href = "app/"), 1200);
       return;
     }
-    say(b, isIOS
+    say(isIOS
       ? "Tippe in Safari unten auf „Teilen“ und dann auf „Zum Home-Bildschirm“."
-      : "Ist ClipCards vielleicht schon installiert? Dann findest du es im Startmenü oder über „In App öffnen“ in der Adressleiste. Sonst: In Chrome oder Edge oben in der Adressleiste auf das Installieren-Symbol klicken.");
+      : "Falls ClipCards schon installiert ist, findest du es im Startmenü oder über „In App öffnen“ in der Adressleiste. Sonst in Chrome oder Edge oben in der Adressleiste auf das Installieren-Symbol klicken.");
   }));
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

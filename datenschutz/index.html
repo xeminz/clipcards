@@ -10,51 +10,81 @@
 <link rel="stylesheet" href="../legal.css">
 </head>
 <body>
-<nav>
-  <a class="logo" href="../"><img src="../icons/icon-192.png" alt="">ClipCards</a>
-  <a href="../impressum/">Impressum</a>
-</nav>
+<header class="nav">
+  <div class="wrap-wide">
+    <a class="nav-title" href="../"><img src="../icons/icon-192.png" alt="">ClipCards</a>
+    <nav class="nav-links" aria-label="Seiten">
+      <a href="../">Übersicht</a>
+      <a href="../impressum/">Impressum</a>
+      <a href="../datenschutz/" aria-current="page">Datenschutz</a>
+    </nav>
+    <a class="pill" href="../app/">App öffnen</a>
+  </div>
+</header>
 <main>
-  <h1>Datenschutzerklärung</h1>
-  <p class="muted">Stand: 30. November 2026</p>
+<div class="wrap">
+  <div class="page-head">
+    <p class="eyebrow">Rechtliches</p>
+    <h1>Datenschutz&shy;erklärung</h1>
+    <p class="muted">Stand: 3. Dezember 2026</p>
+  </div>
 
   <div class="box">
     <p><b>Kurz gesagt:</b> ClipCards hat keinen eigenen Server, keine Konten, keine Cookies und kein Tracking. Deine Videos, Lernkarten und dein API-Key bleiben in deinem Browser. Daten gehen nur an Google (Gemini, YouTube) und an GitHub (Hosting), wie unten beschrieben.</p>
   </div>
 
-  <h2>1. Verantwortlicher</h2>
+  <nav class="toc" aria-label="Inhalt">
+    <h2>Inhalt</h2>
+    <ol><li><a href="#verantwortlicher">1. Verantwortlicher</a></li><li><a href="#hosting">2. Hosting über GitHub Pages</a></li><li><a href="#speicherung">3. Speicherung in deinem Browser</a></li><li><a href="#installation">4. Installation als App und Updates</a></li><li><a href="#gemini">5. Google Gemini (KI)</a></li><li><a href="#youtube">6. YouTube</a></li><li><a href="#vorlesen">7. Vorlesen</a></li><li><a href="#teilen">8. Teilen per Link</a></li><li><a href="#stundo">9. Weitere App unter derselben Adresse</a></li><li><a href="#schriften">10. Schriften</a></li><li><a href="#cookies">11. Keine Cookies, kein Tracking</a></li><li><a href="#rechte">12. Deine Rechte</a></li></ol>
+  </nav>
+
+  <h2 id="verantwortlicher">1. Verantwortlicher</h2>
   <p>Emin Cviko<br>Wohnort: Graz, Österreich<br>E-Mail: <a href="mailto:emin.cviko.7@gmail.com">emin.cviko.7@gmail.com</a></p>
 
-  <h2>2. Hosting über GitHub Pages</h2>
+  <h2 id="hosting">2. Hosting über GitHub Pages</h2>
   <p>Diese Website wird über GitHub Pages bereitgestellt (GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Seite und deinen Browsertyp, um die Seite auszuliefern und vor Missbrauch zu schützen. Dabei können Daten in die USA übermittelt werden. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert.</p>
   <p>Rechtsgrundlage ist mein berechtigtes Interesse an einer sicheren und zuverlässigen Bereitstellung der Website (Art. 6 Abs. 1 lit. f DSGVO). Mehr dazu im <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzhinweis von GitHub</a>.</p>
 
-  <h2>3. Speicherung in deinem Browser</h2>
-  <p>ClipCards speichert deine Videos, Zusammenfassungen, Lernkarten und deinen Gemini-API-Key im lokalen Speicher deines Browsers (localStorage). Diese Daten verlassen dein Gerät nicht in Richtung des Betreibers, und ich habe keinen Zugriff darauf. Damit die App auch offline startet, legt ein Service Worker die App-Dateien im Browser-Cache ab. Du kannst alles jederzeit löschen, indem du die Website-Daten in deinem Browser entfernst.</p>
+  <h2 id="speicherung">3. Speicherung in deinem Browser</h2>
+  <p>ClipCards speichert deine Videos, Zusammenfassungen, Lernkarten, Fächer, deinen Lernfortschritt, deine Einstellungen und deinen Gemini-API-Key im lokalen Speicher deines Browsers (localStorage). Diese Daten verlassen dein Gerät nicht in Richtung des Betreibers, und ich habe keinen Zugriff darauf. Damit die App auch offline startet, legt ein Service Worker die App-Dateien im Browser-Cache ab.</p>
+  <p>Du kannst alles jederzeit löschen: in der App unter Einstellungen mit „Alles löschen“ oder indem du die Website-Daten in deinem Browser entfernst.</p>
 
-  <h2>4. Google Gemini (KI)</h2>
+  <h2 id="installation">4. Installation als App und Updates</h2>
+  <p>Wenn du ClipCards über „Download“ bzw. „App installieren“ installierst, legt dein Browser die App auf deinem Gerät an. Dabei werden keine zusätzlichen Daten an mich übermittelt.</p>
+  <p>Um neue Versionen zu erkennen, lädt die App beim Start und regelmäßig im Hintergrund ihre Dateien und die Liste der Neuerungen von GitHub Pages; dafür gilt Abschnitt 2. Eine neue Version wird erst aktiv, wenn du auf „Jetzt aktualisieren“ klickst. Bei installierter App kann die Zahl der fälligen Karten am App-Symbol stehen. Diese Zahl berechnet die App nur auf deinem Gerät.</p>
+
+  <h2 id="gemini">5. Google Gemini (KI)</h2>
   <p>Wenn du auf „Karten machen“ klickst, schickt dein Browser den YouTube-Link und die Anweisung zur Kartenerstellung direkt an die Gemini-API von Google (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Dabei wird dein eigener API-Key verwendet. Die Verarbeitung erfolgt über dein Google-Konto und nach den <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Nutzungsbedingungen der Gemini API</a>. <b>Wichtig:</b> Bei der kostenlosen Nutzung kann Google die übermittelten Inhalte laut seinen Bedingungen zur Verbesserung seiner Produkte verwenden. Gib deshalb keine vertraulichen Inhalte ein.</p>
   <p>Rechtsgrundlage ist die Durchführung der von dir angeforderten Funktion (Art. 6 Abs. 1 lit. b DSGVO).</p>
 
-  <h2>5. YouTube (Titel und Vorschaubilder)</h2>
+  <h2 id="youtube">6. YouTube (Titel und Vorschaubilder)</h2>
   <p>Damit Titel und Kanal eines Videos angezeigt werden, ruft dein Browser diese Angaben bei YouTube ab (youtube.com/oembed). Die Vorschaubilder werden von i.ytimg.com geladen. Dabei erhält Google/YouTube deine IP-Adresse. Anbieter ist Google Ireland Limited. Mehr dazu in der <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Datenschutzerklärung von Google</a>.</p>
 
-  <h2>6. Vorlesen</h2>
+  <h2 id="vorlesen">7. Vorlesen</h2>
   <p>Die Vorlesefunktion nutzt die Sprachausgabe deines Browsers bzw. Betriebssystems. Je nach Browser kann die ausgewählte Stimme eine Online-Stimme sein, zum Beispiel die „Google“-Stimmen in Chrome. Dann wird der vorzulesende Text an den Anbieter der Stimme übermittelt. Ich habe darauf keinen Einfluss. Wenn du das nicht möchtest, nutze die Vorlesefunktion nicht oder wähle in deinem System eine Offline-Stimme.</p>
 
-  <h2>7. Teilen per Link</h2>
+  <h2 id="teilen">8. Teilen per Link</h2>
   <p>Wenn du ein Video oder Fach teilst, werden die Lernkarten komprimiert in den Link geschrieben (nach dem Zeichen „#“). Dieser Teil eines Links wird von Browsern nicht an den Server geschickt. Die Karten gehen also weder an mich noch an GitHub. Wer den Link hat, kann die Karten allerdings lesen. Teile also keine vertraulichen Inhalte.</p>
 
-  <h2>8. Schriften</h2>
+  <h2 id="stundo">9. Weitere App unter derselben Adresse</h2>
+  <p>Unter derselben Adresse (xeminz.github.io) betreibe ich auch die App Stundo. Browser teilen den lokalen Speicher pro Adresse. Stundo liest den in ClipCards gespeicherten Gemini-API-Key, damit du ihn nur einmal eintragen musst. Andere ClipCards-Daten liest oder verändert Stundo nicht. Löschst du in ClipCards mit „Alles löschen“ deine Daten, ist der Key auch für Stundo entfernt.</p>
+
+  <h2 id="schriften">10. Schriften</h2>
   <p>Alle Schriften sind lokal auf dieser Website eingebunden. Es werden keine Verbindungen zu Google Fonts oder anderen Schriftanbietern aufgebaut.</p>
 
-  <h2>9. Keine Cookies, kein Tracking</h2>
+  <h2 id="cookies">11. Keine Cookies, kein Tracking</h2>
   <p>Diese Website setzt keine Cookies und verwendet keine Analyse-, Werbe- oder Tracking-Dienste.</p>
 
-  <h2>10. Deine Rechte</h2>
+  <h2 id="rechte">12. Deine Rechte</h2>
   <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Da ich selbst keine personenbezogenen Daten von dir speichere, wende dich für Daten bei GitHub oder Google bitte direkt an diese Anbieter. Bei Fragen erreichst du mich unter der oben genannten E-Mail-Adresse.</p>
   <p>Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, in Österreich bei der Datenschutzbehörde (Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at" target="_blank" rel="noopener">dsb.gv.at</a>).</p>
+</div>
 </main>
-<footer><a href="../">Startseite</a><a href="../app/">App</a><a href="../impressum/">Impressum</a></footer>
+<footer>
+  <div class="wrap-wide">
+    <span>© 2026 Emin Cviko. Ein privates Open-Source-Projekt aus Graz.</span>
+    <nav aria-label="Fußzeile"><a href="../">Startseite</a><a href="../app/">App</a><a href="../impressum/">Impressum</a><a href="../datenschutz/">Datenschutz</a><a href="https://github.com/xeminz/clipcards" target="_blank" rel="noopener">GitHub</a></nav>
+  </div>
+</footer>
 </body>
 </html>
